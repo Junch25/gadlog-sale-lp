@@ -1,0 +1,91 @@
+# GADGETLOG セールまとめ LP
+
+常設のガジェットセールまとめページ（Amazon アソシエイト）。
+
+- **Live:** https://gadlog-sale-lp.netlify.app
+- **Design rules:** see project design doc (checked_at, no absolute performance claims, affiliate `tag=gvlog46-22`)
+
+## Local site
+
+```bash
+# static
+python3 -m http.server 8765 --bind 127.0.0.1 --directory public
+```
+
+Publish directory for Netlify is `public/` (root `index.html` is kept in sync).
+
+## Creators API auto-update
+
+Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` which:
+
+1. Calls Amazon **Creators API** (`SearchItems` + `GetItems`) on marketplace `www.amazon.co.jp`
+2. Filters gadget/PC-ish categories (audio, storage, PC peripherals, displays/power, phones, e-readers, etc.)
+3. Builds affiliate URLs with **`tag=gvlog46-22`**
+4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — does not wipe)
+5. Updates `checked_at` on the page
+6. Writes `public/index.html` and root `index.html`
+7. Commits and deploys to Netlify when secrets are present
+
+### Prerequisite (Amazon)
+
+Creators API (PA API via Creators API) requires Associates enrollment **and at least 10 qualifying sales in the past 30 days**. If registration fails for that reason, earn qualifying sales first, then generate credentials in Associates Central.
+
+Docs: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/introduction
+
+### Required GitHub Actions secrets
+
+**Never commit these values. Never paste them into chat.**  
+Repo → Settings → Secrets and variables → Actions:
+
+| Secret | Description |
+|---|---|
+| `CREATORS_CREDENTIAL_ID` | Creators API Credential ID (Client ID) from Associates Central |
+| `CREATORS_CREDENTIAL_SECRET` | Creators API Credential Secret (Client Secret) |
+| `CREATORS_CREDENTIAL_VERSION` | Credential version string (FE examples: `3.3` LWA or `2.3` Cognito — use the value shown when you create credentials) |
+| `CREATORS_PARTNER_TAG` | Associate partner tag for JP (this store: `gvlog46-22`) |
+| `NETLIFY_AUTH_TOKEN` | Netlify personal access token (deploy) |
+| `NETLIFY_SITE_ID` | Optional; site id or name (`gadlog-sale-lp` / `434f24cb-eaf2-4942-9f00-432d50452978`) |
+
+Optional env (local only): `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
+
+### Cron (JST)
+
+Workflow: `.github/workflows/update-deals.yml`
+
+| JST | UTC cron |
+|---|---|
+| ~09:00 | `0 0 * * *` |
+| ~21:00 | `0 12 * * *` |
+
+Also runnable via **Actions → Update GADGETLOG deals → Run workflow**.
+
+### Local commands
+
+```bash
+npm install
+
+# No credentials → dry-run with mock ASINs + docs/dry-run-sample.json
+node scripts/update-deals.mjs --dry-run
+
+# Live (export secrets in your shell; do not commit them)
+export CREATORS_CREDENTIAL_ID=...
+export CREATORS_CREDENTIAL_SECRET=...
+export CREATORS_CREDENTIAL_VERSION=...
+export CREATORS_PARTNER_TAG=gvlog46-22
+node scripts/update-deals.mjs
+```
+
+Flags: `--max-new=6` (default), `--max-total=24` (default).
+
+### Design constraints enforced by the script
+
+- Always rewrite `checked_at` to the run’s JST time
+- Notes stay “who / when” oriented (no absolute performance claims)
+- Affiliate links always include `tag=gvlog46-22`
+- Existing products are kept; only **new** ASINs are appended (up to `--max-new`)
+
+## Stack
+
+- Static HTML/CSS/JS (no framework)
+- Node.js updater via `amazon-creator-api-sdk`
+- Netlify production hosting

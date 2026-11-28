@@ -1,0 +1,21 @@
+{
+  "name": "gadlog-sale-lp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GADGETLOG sale summary landing page with Creators API updater",
+  "scripts": {
+    "update-deals": "node scripts/update-deals.mjs",
+    "update-deals:dry": "node scripts/update-deals.mjs --dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Junch25/gadlog-sale-lp.git"
+  },
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "amazon-creator-api-sdk": "^1.2.0"
+  }
+}

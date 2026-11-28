@@ -1,2 +1,12 @@
 # Local Netlify folder
 .netlify
+
+# Node
+node_modules/
+npm-debug.log*
+.DS_Store
+
+# Local env / secrets — never commit
+.env
+.env.*
+!.env.example

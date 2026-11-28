@@ -1,0 +1,72 @@
+name: Update GADGETLOG deals
+
+# ~09:00 and ~21:00 JST = 00:00 and 12:00 UTC
+on:
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-deals
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Creators API updater
+        env:
+          CREATORS_CREDENTIAL_ID: ${{ secrets.CREATORS_CREDENTIAL_ID }}
+          CREATORS_CREDENTIAL_SECRET: ${{ secrets.CREATORS_CREDENTIAL_SECRET }}
+          CREATORS_CREDENTIAL_VERSION: ${{ secrets.CREATORS_CREDENTIAL_VERSION }}
+          CREATORS_PARTNER_TAG: ${{ secrets.CREATORS_PARTNER_TAG }}
+          CREATORS_MARKETPLACE: www.amazon.co.jp
+        run: |
+          if [ -z "$CREATORS_CREDENTIAL_ID" ] || [ -z "$CREATORS_CREDENTIAL_SECRET" ] || [ -z "$CREATORS_CREDENTIAL_VERSION" ]; then
+            echo "Creators API secrets missing — running dry-run only (no live product merge)."
+            node scripts/update-deals.mjs --dry-run
+            echo "Add CREATORS_* secrets in repo Settings → Secrets and variables → Actions."
+            exit 0
+          fi
+          # Default partner tag if secret omitted
+          export CREATORS_PARTNER_TAG="${CREATORS_PARTNER_TAG:-gvlog46-22}"
+          node scripts/update-deals.mjs
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html index.html docs/dry-run-sample.json || true
+          if git diff --staged --quiet; then
+            echo "No HTML changes to commit."
+          else
+            git commit -m "chore: refresh sale deals via Creators API"
+            git push
+          fi
+
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "NETLIFY_AUTH_TOKEN not set — skip deploy."
+            exit 0
+          fi
+          npx --yes netlify-cli deploy --prod --dir public --site "${NETLIFY_SITE_ID:-gadlog-sale-lp}"
