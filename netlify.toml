@@ -10,4 +10,9 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     # Inline CSS/JS are required by this single-file LP; still lock origins and framing.
-    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"
+    # script-src omits 'self' on purpose: this LP has only inline <script>, and Netlify's
+    # edge-injected /.netlify/scripts/hud (Powered by Netlify badge) is same-origin JS.
+    # Blocking that fetch hides the badge without fragile CSS (badge is in a srcdoc iframe).
+    # Official toggle (if plan allows): Project configuration → General → Powered by Netlify badge.
+    # There is no netlify.toml key to disable the badge.
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"

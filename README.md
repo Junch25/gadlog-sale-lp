@@ -37,7 +37,7 @@ Docs: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/introduction
 
 - Client search/filters escape product fields before `innerHTML`; affiliate `href`s are allowlisted to `https://(www.)amazon.co.jp/…`.
 - External links use `rel="noopener noreferrer"` (Amazon CTAs also `sponsored`).
-- Netlify headers (`netlify.toml`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that still allows this page’s inline CSS/JS.
+- Netlify headers (`netlify.toml`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that still allows this page’s inline CSS/JS (`script-src` is `'unsafe-inline'` only — no `'self'` — so Netlify’s edge-injected badge HUD script cannot load).
 - Creators API credentials stay in GitHub Actions secrets / local `.env` (gitignored). Affiliate tag remains `gvlog46-22`.
 
 ### Required GitHub Actions secrets
