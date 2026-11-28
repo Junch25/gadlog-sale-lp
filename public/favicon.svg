@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="GADGETLOG">
+  <rect width="32" height="32" rx="7" fill="#111318"/>
+  <!-- Geometric G: open ring + vertical bar + orange brand period -->
+  <path
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    d="M21.2 11.1A7.4 7.4 0 1 0 22 18.2"
+  />
+  <path
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    d="M15.4 18.2H22.2V13.6"
+  />
+  <circle cx="24.8" cy="24.8" r="2.6" fill="#FF6E1E"/>
+</svg>
