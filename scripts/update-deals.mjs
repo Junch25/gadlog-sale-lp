@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -87,8 +88,30 @@ function jstCheckedAt(d = new Date()) {
   return `${parts.year}年${Number(parts.month)}月${Number(parts.day)}日 ${parts.hour}:${parts.minute}`;
 }
 
+function isValidAsin(asin) {
+  return /^[A-Z0-9]{10}$/i.test(String(asin || ""));
+}
+
 function affiliateUrl(asin) {
-  return `https://www.amazon.co.jp/dp/${asin}?tag=${PARTNER_TAG}`;
+  const id = String(asin || "").toUpperCase();
+  if (!isValidAsin(id)) {
+    throw new Error(`Refusing affiliate URL for invalid ASIN: ${asin}`);
+  }
+  // Partner tag is constrained; never interpolate arbitrary host/path.
+  const tag = encodeURIComponent(PARTNER_TAG);
+  return `https://www.amazon.co.jp/dp/${id}?tag=${tag}`;
+}
+
+/** Only https Amazon JP product/search URLs may land in the LP. */
+function safeAmazonUrl(url) {
+  try {
+    const u = new URL(String(url || ""), "https://www.amazon.co.jp");
+    if (u.protocol !== "https:") return "";
+    if (u.hostname !== "www.amazon.co.jp" && u.hostname !== "amazon.co.jp") return "";
+    return u.href;
+  } catch {
+    return "";
+  }
 }
 
 function roundDiscount(before, now) {
@@ -168,9 +191,9 @@ function noteFor(category, title) {
 }
 
 function mapItem(item, categoryHint) {
-  const asin = asinOf(item);
+  const asin = String(asinOf(item) || "").toUpperCase();
   const title = titleOf(item);
-  if (!asin || !title) return null;
+  if (!isValidAsin(asin) || !title) return null;
   if (SKIP_TITLE_RE.test(title)) return null;
   const { price_now, price_before } = extractOfferPrices(item);
   if (price_now == null || price_now <= 0) return null;
@@ -202,27 +225,58 @@ function extractAsinFromUrl(url) {
 function parseProductsFromHtml(html) {
   const m = html.match(/const PRODUCTS = (\[[\s\S]*?\]);/);
   if (!m) throw new Error("Could not find PRODUCTS array in HTML");
-  // Evaluate as JS literal (trusted local file)
-  // eslint-disable-next-line no-new-func
-  const products = Function(`"use strict"; return (${m[1]});`)();
-  return products.map((p) => ({
-    ...p,
-    asin: p.asin || extractAsinFromUrl(p.url),
-  }));
+  // Trusted local file only — isolated context, no Node globals.
+  // Post-parse: drop non-Amazon URLs and normalize ASINs.
+  const products = runInNewContext(`(${m[1]})`, Object.create(null), {
+    timeout: 5000,
+    displayErrors: true,
+  });
+  if (!Array.isArray(products)) throw new Error("PRODUCTS must be an array");
+  return products.map((p) => {
+    const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
+    const url = safeAmazonUrl(p.url) || (isValidAsin(asin) ? affiliateUrl(asin) : "");
+    return {
+      category: String(p.category || ""),
+      name: String(p.name || ""),
+      price_before: Number(p.price_before) || 0,
+      price_now: Number(p.price_now) || 0,
+      discount: Number(p.discount) || 0,
+      note: String(p.note || ""),
+      url,
+      status: String(p.status || ""),
+      asin,
+    };
+  }).filter((p) => p.name && p.url);
+}
+
+/** JSON for embedding inside an HTML <script> block (blocks </script> breakout). */
+function jsonForScript(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
 }
 
 function serializeProducts(products) {
   const pretty = products.map((p) => {
+    const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
+    let url =
+      safeAmazonUrl(p.url) ||
+      (isValidAsin(asin) ? affiliateUrl(asin) : "");
+    // Keep affiliate attribution on amazon.co.jp URLs we persist.
+    if (url && isValidAsin(asin)) {
+      url = affiliateUrl(asin);
+    }
+    if (!url) {
+      throw new Error(`Refusing to serialize product without safe Amazon URL: ${p.name}`);
+    }
     const lines = [
       "      {",
-      `        category: ${JSON.stringify(p.category)},`,
-      `        name: ${JSON.stringify(p.name)},`,
-      `        price_before: ${p.price_before},`,
-      `        price_now: ${p.price_now},`,
-      `        discount: ${p.discount},`,
-      `        note: ${JSON.stringify(p.note)},`,
-      `        url: ${JSON.stringify(p.url || affiliateUrl(p.asin))},`,
-      `        status: ${JSON.stringify(p.status || "")}`,
+      `        category: ${jsonForScript(String(p.category || ""))},`,
+      `        name: ${jsonForScript(String(p.name || ""))},`,
+      `        price_before: ${Number(p.price_before) || 0},`,
+      `        price_now: ${Number(p.price_now) || 0},`,
+      `        discount: ${Number(p.discount) || 0},`,
+      `        note: ${jsonForScript(String(p.note || ""))},`,
+      `        url: ${jsonForScript(url)},`,
+      `        status: ${jsonForScript(String(p.status || ""))}`,
       "      }",
     ];
     return lines.join("\n");
@@ -243,7 +297,7 @@ function mockItems() {
   // Deterministic dry-run fixtures (not for production publish without API)
   return [
     {
-      asin: "B0DRYRUN001",
+      asin: "B0DRYRUN01",
       itemInfo: { title: { displayValue: "【DRY-RUN】Mock Wireless Earbuds ANC" } },
       offersV2: {
         listings: [
@@ -256,7 +310,7 @@ function mockItems() {
       _category: "オーディオ",
     },
     {
-      asin: "B0DRYRUN002",
+      asin: "B0DRYRUN02",
       itemInfo: { title: { displayValue: "【DRY-RUN】Mock USB-C GaN Charger 65W" } },
       offersV2: {
         listings: [

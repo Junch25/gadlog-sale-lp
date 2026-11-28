@@ -1,12 +1,14 @@
 name: Update GADGETLOG deals
 
 # ~09:00 and ~21:00 JST = 00:00 and 12:00 UTC
+# Canonical copy lives at .github/workflows/update-deals.yml — keep these in sync.
 on:
   schedule:
     - cron: "0 0 * * *"
     - cron: "0 12 * * *"
   workflow_dispatch:
 
+# Least privilege for commit+push of HTML only (no workflow edits, no packages write).
 permissions:
   contents: write
 
@@ -20,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -38,7 +42,9 @@ jobs:
           CREATORS_PARTNER_TAG: ${{ secrets.CREATORS_PARTNER_TAG }}
           CREATORS_MARKETPLACE: www.amazon.co.jp
         run: |
-          if [ -z "$CREATORS_CREDENTIAL_ID" ] || [ -z "$CREATORS_CREDENTIAL_SECRET" ] || [ -z "$CREATORS_CREDENTIAL_VERSION" ]; then
+          set -euo pipefail
+          # Never echo secret values. Presence check only.
+          if [ -z "${CREATORS_CREDENTIAL_ID:-}" ] || [ -z "${CREATORS_CREDENTIAL_SECRET:-}" ] || [ -z "${CREATORS_CREDENTIAL_VERSION:-}" ]; then
             echo "Creators API secrets missing — running dry-run only (no live product merge)."
             node scripts/update-deals.mjs --dry-run
             echo "Add CREATORS_* secrets in repo Settings → Secrets and variables → Actions."
@@ -49,9 +55,11 @@ jobs:
 
       - name: Commit and push if changed
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/index.html index.html docs/dry-run-sample.json || true
+          # Live runs only rewrite HTML; dry-run may touch docs/dry-run-sample.json — do not auto-commit dry-run samples.
+          git add public/index.html index.html || true
           if git diff --staged --quiet; then
             echo "No HTML changes to commit."
           else

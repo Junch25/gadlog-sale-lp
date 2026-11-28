@@ -1,31 +1,31 @@
 {
   "mode": "dry-run",
-  "checked_at": "2026年11月28日 16:40",
+  "checked_at": "2026年11月28日 17:43",
   "partner_tag": "gvlog46-22",
   "marketplace": "www.amazon.co.jp",
-  "existing_count": 11,
+  "existing_count": 363,
   "candidates": 2,
   "added": [
     {
-      "asin": "B0DRYRUN001",
+      "asin": "B0DRYRUN01",
       "name": "【DRY-RUN】Mock Wireless Earbuds ANC",
       "price_before": 8990,
       "price_now": 4990,
       "discount": 44,
       "category": "オーディオ",
-      "url": "https://www.amazon.co.jp/dp/B0DRYRUN001?tag=gvlog46-22"
+      "url": "https://www.amazon.co.jp/dp/B0DRYRUN01?tag=gvlog46-22"
     },
     {
-      "asin": "B0DRYRUN002",
+      "asin": "B0DRYRUN02",
       "name": "【DRY-RUN】Mock USB-C GaN Charger 65W",
       "price_before": 3990,
       "price_now": 2690,
       "discount": 33,
       "category": "電源",
-      "url": "https://www.amazon.co.jp/dp/B0DRYRUN002?tag=gvlog46-22"
+      "url": "https://www.amazon.co.jp/dp/B0DRYRUN02?tag=gvlog46-22"
     }
   ],
-  "total_after": 13,
+  "total_after": 24,
   "wrote_html": false,
   "note": "Products are MERGED (deduped by ASIN). Existing cards are kept; new ASINs appended. Design/copy rules: no absolute performance claims; prices always show checked_at. Dry-run does not modify HTML."
 }
