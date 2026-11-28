@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GADGETLOG セールまとめ</title>
+  <meta name="description" content="GADGETLOGが確認したガジェットのセール情報をまとめるページ" />
+  <style>
+    :root {
+      --bg: #111318;
+      --fg: #FFFFFF;
+      --accent: #FF6E1E;
+      --card: #FFFFFF;
+      --card-fg: #111318;
+      --muted: rgba(255, 255, 255, 0.72);
+      --line: rgba(255, 255, 255, 0.12);
+      --radius: 14px;
+      --max: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+        "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .wrap {
+      width: min(100% - 2rem, var(--max));
+      margin-inline: auto;
+    }
+
+    /* Header / Hero */
+    .hero {
+      padding: 2.25rem 0 1.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      color: var(--fg);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo .dot {
+      color: var(--accent);
+      font-size: 1.35em;
+      line-height: 0;
+      margin-left: 1px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 5.5vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin-bottom: 0.65rem;
+    }
+
+    .hero .lead {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 36em;
+    }
+
+    /* Sections */
+    section {
+      padding: 2.25rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Sale period banner */
+    .sale-banner {
+      background: rgba(255, 110, 30, 0.12);
+      border: 1px solid rgba(255, 110, 30, 0.45);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sale-banner .sale-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--fg);
+      margin-bottom: 0.35rem;
+    }
+
+    .sale-banner .sale-period {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .checked-at {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.15rem;
+    }
+
+    /* Filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-row,
+    .sort-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .sort-row label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+
+    .chip,
+    .sort-select {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .chip:hover {
+      border-color: rgba(255, 110, 30, 0.55);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .sort-select {
+      border-radius: 8px;
+      padding-right: 1.75rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23FFFFFF' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-color: var(--bg);
+    }
+
+    .sort-select option {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* Product cards */
+    .cards {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      color: var(--card-fg);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.15rem 1.15rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .card-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(17, 19, 24, 0.55);
+    }
+
+    .badge {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: var(--fg);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .card-name {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--card-fg);
+    }
+
+    .prices {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.45rem 0.7rem;
+    }
+
+    .price-before {
+      font-size: 0.85rem;
+      color: rgba(17, 19, 24, 0.5);
+      text-decoration: line-through;
+    }
+
+    .price-now {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--card-fg);
+      letter-spacing: -0.01em;
+    }
+
+    .price-now span {
+      font-size: 0.75em;
+      font-weight: 700;
+    }
+
+    .card-note {
+      font-size: 0.88rem;
+      color: rgba(17, 19, 24, 0.72);
+      line-height: 1.5;
+    }
+
+    .btn-amazon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 100%;
+      margin-top: 0.15rem;
+      padding: 0.75rem 1rem;
+      background: var(--accent);
+      color: var(--fg);
+      font-weight: 800;
+      font-size: 0.92rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-amazon:hover {
+      filter: brightness(1.08);
+      text-decoration: none;
+    }
+
+    .btn-amazon:active {
+      transform: scale(0.98);
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 1.5rem 0;
+      text-align: center;
+    }
+
+    /* 選び方 */
+    .principles {
+      list-style: none;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .principles li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .principles .num {
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--fg);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .principles p {
+      font-size: 0.92rem;
+      color: var(--fg);
+      line-height: 1.55;
+    }
+
+    /* Annual sales */
+    .annual-list {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .annual-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+
+    .annual-list li:last-child {
+      border-bottom: none;
+    }
+
+    .annual-list .when {
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .annual-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    footer {
+      padding: 2rem 0 2.5rem;
+    }
+
+    .disclosure {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .x-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.5rem 0.95rem;
+      transition: border-color 0.15s;
+    }
+
+    .x-link:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+
+    .x-link svg {
+      width: 1rem;
+      height: 1rem;
+      fill: currentColor;
+    }
+
+    @media (min-width: 600px) {
+      .cards {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .controls {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="logo" aria-label="GADGET LOG.">GADGET LOG<span class="dot">.</span></div>
+      <h1>GADGETLOG セールまとめ</h1>
+      <p class="lead">GADGETLOGが確認したガジェットのセール情報をまとめるページ</p>
+    </div>
+  </header>
+
+  <main>
+    <section id="current-sale" aria-labelledby="sale-heading">
+      <div class="wrap">
+        <span class="section-label">Now on sale</span>
+        <h2 id="sale-heading">開催中のセール</h2>
+
+        <div class="sale-banner">
+          <div class="sale-name">Amazonブラックフライデー2026</div>
+          <div class="sale-period">
+            先行セール 〜11月29日23:59<br />
+            本セール 11月30日0:00〜12月7日23:59
+          </div>
+        </div>
+
+        <p class="checked-at">価格は2026年11月28日 08:54〜08:57 確認時点のものです</p>
+
+        <div class="controls">
+          <div class="filter-row" id="filters" role="group" aria-label="カテゴリ絞り込み"></div>
+          <div class="sort-row">
+            <label for="sort">並び替え</label>
+            <select id="sort" class="sort-select" aria-label="並び替え">
+              <option value="default">おすすめ順</option>
+              <option value="price-asc">価格が安い順</option>
+              <option value="price-desc">価格が高い順</option>
+              <option value="discount-desc">値引率が高い順</option>
+              <option value="discount-asc">値引率が低い順</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cards" id="cards" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="howto" aria-labelledby="howto-heading">
+      <div class="wrap">
+        <span class="section-label">How to choose</span>
+        <h2 id="howto-heading">選び方</h2>
+        <ol class="principles">
+          <li>
+            <span class="num" aria-hidden="true">1</span>
+            <p>値引き率は入口で、最後は「使う場面が浮かぶか」で判断する</p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">2</span>
+            <p>安くても今の不便を解消しないものは買わない</p>
+          </li>
+          <li>
+            <span class="num" aria-hidden="true">3</span>
+            <p>自問は「通常時でもこの値段で買うか」</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="annual" aria-labelledby="annual-heading">
+      <div class="wrap">
+        <span class="section-label">Year round</span>
+        <h2 id="annual-heading">年間の主なセール</h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:0.85rem;">例年の目安（将来の具体的な日付は記載しません）</p>
+        <ul class="annual-list">
+          <li><span>初売りセール</span><span class="when">1月ごろ</span></li>
+          <li><span>新生活セール</span><span class="when">3月ごろ</span></li>
+          <li><span>プライムデー</span><span class="when">7月ごろ</span></li>
+          <li><span>プライム感謝祭</span><span class="when">10月ごろ</span></li>
+          <li><span>ブラックフライデー</span><span class="when">11月</span></li>
+          <li><span>スマイルセール</span><span class="when">不定期</span></li>
+        </ul>
+        <p class="annual-note">各セールが始まったら、このページにまとめを追加していきます。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="disclosure">
+        当ページはAmazonアソシエイト・プログラムの参加者です。価格は確認時点のもので、変動する場合があります。最新の価格はAmazonの商品ページでご確認ください。
+      </p>
+      <a class="x-link" href="https://x.com/gadlog_jp" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        @gadlog_jp
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      {
+        category: "オーディオ",
+        name: "AirPods Pro 3",
+        price_before: 42800,
+        price_now: 33800,
+        discount: 21,
+        note: "iPhoneユーザーの本命。ノイズキャンセリング重視ならこれ",
+        status: ""
+      },
+      {
+        category: "オーディオ",
+        name: "Anker Soundcore Liberty 5",
+        price_before: 14990,
+        price_now: 9990,
+        discount: 33,
+        note: "1万円切りでLDAC対応のコスパ枠",
+        status: ""
+      },
+      {
+        category: "オーディオ",
+        name: "Anker Soundcore AeroClip",
+        price_before: 17990,
+        price_now: 11490,
+        discount: 36,
+        note: "耳を塞がない開放型。作業中のながら聴きに",
+        status: ""
+      },
+      {
+        category: "ストレージ",
+        name: "Samsung 990 PRO ヒートシンクモデル 2TB",
+        price_before: 103010,
+        price_now: 59980,
+        discount: 42,
+        note: "PS5増設やPC高速化に。拡張予定がある人向け",
+        status: ""
+      },
+      {
+        category: "PC周辺",
+        name: "Logicool M575SPd トラックボール",
+        price_before: 8470,
+        price_now: 4980,
+        discount: 41,
+        note: "トラックボール入門に。手首の負担を減らしたい人へ",
+        status: ""
+      },
+      {
+        category: "PC周辺",
+        name: "IODATA GigaCrysta 23.8インチ 240Hz（EX-GD243UDB）",
+        price_before: 21800,
+        price_now: 16980,
+        discount: 22,
+        note: "FPS向けの入門ゲーミングモニター",
+        status: ""
+      },
+      {
+        category: "映像・読書",
+        name: "Fire TV Stick 4K（2026年モデル）",
+        price_before: 11980,
+        price_now: 5980,
+        discount: 50,
+        note: "テレビで配信を見る最短ルート。今回半額",
+        status: ""
+      },
+      {
+        category: "映像・読書",
+        name: "Kindle Paperwhite 16GB 広告なし（2024年モデル）",
+        price_before: 27980,
+        price_now: 20980,
+        discount: 25,
+        note: "読書専用端末。目が疲れにくい",
+        status: ""
+      },
+      {
+        category: "電源",
+        name: "Anker Power Bank 25000mAh",
+        price_before: 17990,
+        price_now: 10790,
+        discount: 40,
+        note: "大容量で旅行・出張の備えに",
+        status: ""
+      },
+      {
+        category: "スマートフォン",
+        name: "iPhone Air 256GB",
+        price_before: 189800,
+        price_now: 145900,
+        discount: 23,
+        note: "薄さ特化モデル。eSIMのみ等の条件は要確認",
+        status: ""
+      }
+    ];
+
+    const CATEGORIES = ["すべて", ...Array.from(new Set(PRODUCTS.map((p) => p.category)))];
+
+    let activeCategory = "すべて";
+    let sortMode = "default";
+
+    function amazonSearchUrl(name) {
+      return "https://www.amazon.co.jp/s?k=" + encodeURIComponent(name);
+    }
+
+    function formatYen(n) {
+      return n.toLocaleString("ja-JP");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFilteredSorted() {
+      let list = PRODUCTS.map((p, i) => ({ ...p, _i: i }));
+      if (activeCategory !== "すべて") {
+        list = list.filter((p) => p.category === activeCategory);
+      }
+      switch (sortMode) {
+        case "price-asc":
+          list.sort((a, b) => a.price_now - b.price_now);
+          break;
+        case "price-desc":
+          list.sort((a, b) => b.price_now - a.price_now);
+          break;
+        case "discount-desc":
+          list.sort((a, b) => b.discount - a.discount);
+          break;
+        case "discount-asc":
+          list.sort((a, b) => a.discount - b.discount);
+          break;
+        default:
+          list.sort((a, b) => a._i - b._i);
+      }
+      return list;
+    }
+
+    function renderFilters() {
+      const el = document.getElementById("filters");
+      el.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat === activeCategory ? " active" : "";
+        return `<button type="button" class="chip${active}" data-cat="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}">${escapeHtml(cat)}</button>`;
+      }).join("");
+      el.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.getAttribute("data-cat");
+          renderFilters();
+          renderCards();
+        });
+      });
+    }
+
+    function renderCards() {
+      const list = getFilteredSorted();
+      const el = document.getElementById("cards");
+      if (!list.length) {
+        el.innerHTML = '<p class="empty">該当する商品がありません</p>';
+        return;
+      }
+      el.innerHTML = list
+        .map((p) => {
+          const ended = p.status === "終了";
+          return `
+            <article class="card">
+              <div class="card-top">
+                <span class="card-cat">${escapeHtml(p.category)}</span>
+                <span class="badge">${ended ? "終了" : escapeHtml(p.discount) + "%オフ"}</span>
+              </div>
+              <h3 class="card-name">${escapeHtml(p.name)}</h3>
+              <div class="prices">
+                <span class="price-before">${formatYen(p.price_before)}円</span>
+                <span class="price-now">${formatYen(p.price_now)}<span>円</span></span>
+              </div>
+              <p class="card-note">${escapeHtml(p.note)}</p>
+              <a class="btn-amazon" href="${amazonSearchUrl(p.name)}" target="_blank" rel="noopener noreferrer sponsored">Amazonで見る</a>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("sort").addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      renderCards();
+    });
+
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
