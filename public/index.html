@@ -469,7 +469,7 @@
           </div>
         </div>
 
-        <p class="checked-at">価格は2026年11月28日 08:54〜08:57 確認時点のものです</p>
+        <p class="checked-at">価格は2026年11月28日 16:20〜16:25 確認時点のものです</p>
 
         <div class="controls">
           <div class="filter-row" id="filters" role="group" aria-label="カテゴリ絞り込み"></div>
@@ -549,6 +549,7 @@
         price_now: 33800,
         discount: 21,
         note: "iPhoneユーザーの本命。ノイズキャンセリング重視ならこれ",
+        url: "https://www.amazon.co.jp/dp/B0FQFQDN6K?tag=gvlog46-22",
         status: ""
       },
       {
@@ -558,6 +559,7 @@
         price_now: 9990,
         discount: 33,
         note: "1万円切りでLDAC対応のコスパ枠",
+        url: "https://www.amazon.co.jp/dp/B0DRVB48LJ?tag=gvlog46-22",
         status: ""
       },
       {
@@ -567,15 +569,17 @@
         price_now: 11490,
         discount: 36,
         note: "耳を塞がない開放型。作業中のながら聴きに",
+        url: "https://www.amazon.co.jp/dp/B0DLGJCTPK?tag=gvlog46-22",
         status: ""
       },
       {
-        category: "ストレージ",
-        name: "Samsung 990 PRO ヒートシンクモデル 2TB",
-        price_before: 103010,
-        price_now: 59980,
-        discount: 42,
-        note: "PS5増設やPC高速化に。拡張予定がある人向け",
+        category: "オーディオ",
+        name: "Echo Dot 第5世代",
+        price_before: 7480,
+        price_now: 5480,
+        discount: 27,
+        note: "手元に置くスマートスピーカー入門。声での操作向け",
+        url: "https://www.amazon.co.jp/dp/B09B8SZLLG?tag=gvlog46-22",
         status: ""
       },
       {
@@ -585,15 +589,7 @@
         price_now: 4980,
         discount: 41,
         note: "トラックボール入門に。手首の負担を減らしたい人へ",
-        status: ""
-      },
-      {
-        category: "PC周辺",
-        name: "IODATA GigaCrysta 23.8インチ 240Hz（EX-GD243UDB）",
-        price_before: 21800,
-        price_now: 16980,
-        discount: 22,
-        note: "FPS向けの入門ゲーミングモニター",
+        url: "https://www.amazon.co.jp/dp/B0D9Y1J4NH?tag=gvlog46-22",
         status: ""
       },
       {
@@ -603,6 +599,27 @@
         price_now: 5980,
         discount: 50,
         note: "テレビで配信を見る最短ルート。今回半額",
+        url: "https://www.amazon.co.jp/dp/B0GSHC4PWG?tag=gvlog46-22",
+        status: ""
+      },
+      {
+        category: "映像・読書",
+        name: "Fire TV Stick HD",
+        price_before: 6980,
+        price_now: 3980,
+        discount: 43,
+        note: "フルHDテレビ向けの手軽な配信スティック",
+        url: "https://www.amazon.co.jp/dp/B0DVJ64ZLT?tag=gvlog46-22",
+        status: ""
+      },
+      {
+        category: "映像・読書",
+        name: "Fire TV Stick 4K Plus",
+        price_before: 12980,
+        price_now: 6980,
+        discount: 46,
+        note: "Dolby対応の4K配信を求める人向け",
+        url: "https://www.amazon.co.jp/dp/B0G11PC4TY?tag=gvlog46-22",
         status: ""
       },
       {
@@ -612,6 +629,7 @@
         price_now: 20980,
         discount: 25,
         note: "読書専用端末。目が疲れにくい",
+        url: "https://www.amazon.co.jp/dp/B0CFPL6CFY?tag=gvlog46-22",
         status: ""
       },
       {
@@ -621,6 +639,7 @@
         price_now: 10790,
         discount: 40,
         note: "大容量で旅行・出張の備えに",
+        url: "https://www.amazon.co.jp/dp/B0DT4RGDSJ?tag=gvlog46-22",
         status: ""
       },
       {
@@ -630,6 +649,7 @@
         price_now: 145900,
         discount: 23,
         note: "薄さ特化モデル。eSIMのみ等の条件は要確認",
+        url: "https://www.amazon.co.jp/dp/B0FQG5SZS9?tag=gvlog46-22",
         status: ""
       }
     ];
@@ -639,8 +659,9 @@
     let activeCategory = "すべて";
     let sortMode = "default";
 
-    function amazonSearchUrl(name) {
-      return "https://www.amazon.co.jp/s?k=" + encodeURIComponent(name);
+    function productUrl(p) {
+      if (p.url) return p.url;
+      return "https://www.amazon.co.jp/s?k=" + encodeURIComponent(p.name) + "&tag=gvlog46-22";
     }
 
     function formatYen(n) {
@@ -716,7 +737,7 @@
                 <span class="price-now">${formatYen(p.price_now)}<span>円</span></span>
               </div>
               <p class="card-note">${escapeHtml(p.note)}</p>
-              <a class="btn-amazon" href="${amazonSearchUrl(p.name)}" target="_blank" rel="noopener noreferrer sponsored">Amazonで見る</a>
+              <a class="btn-amazon" href="${escapeHtml(productUrl(p))}" target="_blank" rel="noopener noreferrer sponsored">Amazonで見る</a>
             </article>
           `;
         })
