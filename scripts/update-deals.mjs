@@ -102,12 +102,18 @@ function affiliateUrl(asin) {
   return `https://www.amazon.co.jp/dp/${id}?tag=${tag}`;
 }
 
-/** Only https Amazon JP product/search URLs may land in the LP. */
+/** True for /dp/ASIN or /gp/product/ASIN paths only (never /s? search). */
+function isProductDetailPath(pathname) {
+  return /^\/(?:dp|gp\/product)\/[A-Z0-9]{10}(?:\/|$)/i.test(String(pathname || ""));
+}
+
+/** Only https Amazon JP product-detail URLs may land in the LP. */
 function safeAmazonUrl(url) {
   try {
     const u = new URL(String(url || ""), "https://www.amazon.co.jp");
     if (u.protocol !== "https:") return "";
     if (u.hostname !== "www.amazon.co.jp" && u.hostname !== "amazon.co.jp") return "";
+    if (!isProductDetailPath(u.pathname)) return "";
     return u.href;
   } catch {
     return "";
@@ -232,21 +238,32 @@ function parseProductsFromHtml(html) {
     displayErrors: true,
   });
   if (!Array.isArray(products)) throw new Error("PRODUCTS must be an array");
-  return products.map((p) => {
+  const kept = [];
+  for (const p of products) {
     const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
-    const url = safeAmazonUrl(p.url) || (isValidAsin(asin) ? affiliateUrl(asin) : "");
-    return {
+    // Prefer ASIN → /dp/ affiliate URL so search/keyword URLs never persist.
+    const url = isValidAsin(asin)
+      ? affiliateUrl(asin)
+      : safeAmazonUrl(p.url);
+    if (!p.name || !url || !isValidAsin(asin || extractAsinFromUrl(url))) {
+      console.warn(
+        `Dropping product without product-detail ASIN URL: ${p.name || "(unnamed)"} (${p.url || "no url"})`
+      );
+      continue;
+    }
+    kept.push({
       category: String(p.category || ""),
       name: String(p.name || ""),
       price_before: Number(p.price_before) || 0,
       price_now: Number(p.price_now) || 0,
       discount: Number(p.discount) || 0,
       note: String(p.note || ""),
-      url,
+      url: affiliateUrl((asin || extractAsinFromUrl(url)).toUpperCase()),
       status: String(p.status || ""),
-      asin,
-    };
-  }).filter((p) => p.name && p.url);
+      asin: (asin || extractAsinFromUrl(url)).toUpperCase(),
+    });
+  }
+  return kept;
 }
 
 /** JSON for embedding inside an HTML <script> block (blocks </script> breakout). */
@@ -257,14 +274,14 @@ function jsonForScript(value) {
 function serializeProducts(products) {
   const pretty = products.map((p) => {
     const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
-    let url =
-      safeAmazonUrl(p.url) ||
-      (isValidAsin(asin) ? affiliateUrl(asin) : "");
-    // Keep affiliate attribution on amazon.co.jp URLs we persist.
-    if (url && isValidAsin(asin)) {
-      url = affiliateUrl(asin);
+    // Only product-detail affiliate links — never search URLs.
+    if (!isValidAsin(asin)) {
+      throw new Error(
+        `Refusing to serialize product without ASIN (search URLs are not allowed): ${p.name}`
+      );
     }
-    if (!url) {
+    const url = affiliateUrl(asin);
+    if (!safeAmazonUrl(url)) {
       throw new Error(`Refusing to serialize product without safe Amazon URL: ${p.name}`);
     }
     const lines = [
