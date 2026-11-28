@@ -50,14 +50,18 @@ Optional env (local only): `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
 
 ### Cron (JST)
 
-Workflow: `.github/workflows/update-deals.yml`
+Workflow file (copy into place once):
+
+1. In GitHub, create `.github/workflows/update-deals.yml` from [`docs/github-actions-update-deals.yml`](docs/github-actions-update-deals.yml)  
+   (Pushing workflow files needs a token with the `workflow` scope; the updater code is already on `main`.)
+2. Or: `gh auth refresh -h github.com -s workflow` then move that file to `.github/workflows/` and push.
 
 | JST | UTC cron |
 |---|---|
 | ~09:00 | `0 0 * * *` |
 | ~21:00 | `0 12 * * *` |
 
-Also runnable via **Actions → Update GADGETLOG deals → Run workflow**.
+Also runnable via **Actions → Update GADGETLOG deals → Run workflow** after the workflow file exists.
 
 ### Local commands
 
