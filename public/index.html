@@ -15,7 +15,7 @@
       --muted: rgba(255, 255, 255, 0.72);
       --line: rgba(255, 255, 255, 0.12);
       --radius: 14px;
-      --max: 720px;
+      --max: none;
     }
 
     * {
@@ -49,8 +49,15 @@
     }
 
     .wrap {
-      width: min(100% - 2rem, var(--max));
+      width: calc(100% - 2rem);
+      max-width: var(--max);
       margin-inline: auto;
+    }
+
+    @media (min-width: 900px) {
+      .wrap {
+        width: calc(100% - 3rem);
+      }
     }
 
     /* Header / Hero */
