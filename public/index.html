@@ -159,21 +159,98 @@
     }
 
     .filter-row,
-    .sort-row {
+    .sort-row,
+    .search-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
       align-items: center;
     }
 
-    .sort-row label {
+    .search-row {
+      width: 100%;
+    }
+
+    .search-row label {
       font-size: 0.8rem;
       color: var(--muted);
       margin-right: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1 1 12rem;
+      min-width: 0;
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-input:focus {
+      border-color: rgba(255, 110, 30, 0.7);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .sort-row label,
+    .extra-filters label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .extra-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem 0.75rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .extra-filters .filter-field {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .brand-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.45rem;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.15rem;
+      scrollbar-width: thin;
+    }
+
+    .brand-row .chip {
+      flex: 0 0 auto;
+    }
+
+    .result-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      width: 100%;
     }
 
     .chip,
-    .sort-select {
+    .sort-select,
+    .filter-select {
       appearance: none;
       border: 1px solid var(--line);
       background: transparent;
@@ -184,6 +261,21 @@
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-select {
+      border-radius: 8px;
+      padding-right: 1.75rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23FFFFFF' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-color: var(--bg);
+      max-width: 100%;
+    }
+
+    .filter-select option {
+      background: var(--bg);
+      color: var(--fg);
     }
 
     .chip:hover {
@@ -440,8 +532,29 @@
 
       .controls {
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: flex-start;
+      }
+
+      .search-row {
+        flex: 1 1 100%;
+        order: -1;
+      }
+
+      .search-input {
+        max-width: 28rem;
+      }
+
+      .extra-filters,
+      .brand-row,
+      .result-count {
+        flex: 1 1 100%;
+      }
+
+      .brand-row {
+        flex-wrap: wrap;
+        overflow-x: visible;
       }
     }
   </style>
@@ -472,17 +585,56 @@
         <p class="checked-at">価格は2026年11月28日 17:20〜17:30 確認時点のものです</p>
 
         <div class="controls">
-          <div class="filter-row" id="filters" role="group" aria-label="カテゴリ絞り込み"></div>
-          <div class="sort-row">
-            <label for="sort">並び替え</label>
-            <select id="sort" class="sort-select" aria-label="並び替え">
-              <option value="default">おすすめ順</option>
-              <option value="price-asc">価格が安い順</option>
-              <option value="price-desc">価格が高い順</option>
-              <option value="discount-desc">値引率が高い順</option>
-              <option value="discount-asc">値引率が低い順</option>
-            </select>
+          <div class="search-row">
+            <label for="search">検索</label>
+            <input
+              id="search"
+              class="search-input"
+              type="search"
+              inputmode="search"
+              autocomplete="off"
+              enterkeyhint="search"
+              placeholder="商品名・カテゴリで検索（例: SSD、マウス）"
+              aria-label="商品名・カテゴリで検索"
+            />
           </div>
+          <div class="filter-row" id="filters" role="group" aria-label="カテゴリ絞り込み"></div>
+          <div class="extra-filters">
+            <div class="filter-field">
+              <label for="price-max">価格</label>
+              <select id="price-max" class="filter-select" aria-label="価格の上限">
+                <option value="">指定なし</option>
+                <option value="5000">〜5,000円</option>
+                <option value="10000">〜10,000円</option>
+                <option value="30000">〜30,000円</option>
+                <option value="50000">〜50,000円</option>
+                <option value="100000">〜100,000円</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="discount-min">値引率</label>
+              <select id="discount-min" class="filter-select" aria-label="最低値引率">
+                <option value="0">指定なし</option>
+                <option value="10">10%以上</option>
+                <option value="20">20%以上</option>
+                <option value="30">30%以上</option>
+                <option value="40">40%以上</option>
+                <option value="50">50%以上</option>
+              </select>
+            </div>
+            <div class="sort-row">
+              <label for="sort">並び替え</label>
+              <select id="sort" class="sort-select" aria-label="並び替え">
+                <option value="default">おすすめ順</option>
+                <option value="price-asc">価格が安い順</option>
+                <option value="price-desc">価格が高い順</option>
+                <option value="discount-desc">値引率が高い順</option>
+                <option value="discount-asc">値引率が低い順</option>
+              </select>
+            </div>
+          </div>
+          <div class="brand-row" id="brands" role="group" aria-label="ブランド絞り込み"></div>
+          <p class="result-count" id="result-count" aria-live="polite"></p>
         </div>
 
         <div class="cards" id="cards" aria-live="polite"></div>
@@ -4177,7 +4329,11 @@
     const CATEGORIES = ["すべて", ...Array.from(new Set(PRODUCTS.map((p) => p.category)))];
 
     let activeCategory = "すべて";
+    let activeBrand = "";
     let sortMode = "default";
+    let searchQuery = "";
+    let priceMax = 0;
+    let discountMin = 0;
 
     function productUrl(p) {
       if (p.url) return p.url;
@@ -4196,10 +4352,67 @@
         .replace(/"/g, "&quot;");
     }
 
+    function normalizeQuery(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFKC")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const BRANDS = [
+      { id: "asus", label: "ASUS", match: ["asus"] },
+      { id: "sandisk", label: "SanDisk", match: ["sandisk"] },
+      { id: "msi", label: "MSI", match: ["msi"] },
+      { id: "wd", label: "WD", match: ["wd", "western digital", "ウエスタンデジタル"] },
+      { id: "iodata", label: "IODATA", match: ["iodata", "i-o data", "アイ・オー"] },
+      { id: "razer", label: "Razer", match: ["razer"] },
+      { id: "corsair", label: "Corsair", match: ["corsair"] },
+      { id: "asrock", label: "ASRock", match: ["asrock"] },
+      { id: "anker", label: "Anker", match: ["anker", "soundcore"] },
+      { id: "kioxia", label: "キオクシア", match: ["キオクシア", "kioxia"] },
+      { id: "dell", label: "Dell", match: ["dell"] },
+      { id: "logicool", label: "Logicool", match: ["logicool", "logitech"] },
+      { id: "buffalo", label: "Buffalo", match: ["buffalo", "バッファロー"] },
+      { id: "lexar", label: "Lexar", match: ["lexar"] },
+    ].filter((b) =>
+      PRODUCTS.some((p) => {
+        const n = normalizeQuery(p.name);
+        return b.match.some((m) => n.includes(normalizeQuery(m)));
+      })
+    );
+
+    function matchesSearch(p, q) {
+      if (!q) return true;
+      const hay = normalizeQuery([p.name, p.category, p.note || ""].join(" "));
+      return q.split(" ").every((token) => token && hay.includes(token));
+    }
+
+    function matchesBrand(p, brandId) {
+      if (!brandId) return true;
+      const brand = BRANDS.find((b) => b.id === brandId);
+      if (!brand) return true;
+      const n = normalizeQuery(p.name);
+      return brand.match.some((m) => n.includes(normalizeQuery(m)));
+    }
+
     function getFilteredSorted() {
       let list = PRODUCTS.map((p, i) => ({ ...p, _i: i }));
       if (activeCategory !== "すべて") {
         list = list.filter((p) => p.category === activeCategory);
+      }
+      const q = normalizeQuery(searchQuery);
+      if (q) {
+        list = list.filter((p) => matchesSearch(p, q));
+      }
+      if (priceMax > 0) {
+        list = list.filter((p) => p.price_now <= priceMax);
+      }
+      if (discountMin > 0) {
+        list = list.filter((p) => p.discount >= discountMin);
+      }
+      if (activeBrand) {
+        list = list.filter((p) => matchesBrand(p, activeBrand));
       }
       switch (sortMode) {
         case "price-asc":
@@ -4235,11 +4448,35 @@
       });
     }
 
+    function renderBrands() {
+      const el = document.getElementById("brands");
+      if (!BRANDS.length) {
+        el.innerHTML = "";
+        return;
+      }
+      const allActive = !activeBrand ? " active" : "";
+      el.innerHTML =
+        `<button type="button" class="chip${allActive}" data-brand="" aria-pressed="${!activeBrand}">ブランド:すべて</button>` +
+        BRANDS.map((b) => {
+          const active = b.id === activeBrand ? " active" : "";
+          return `<button type="button" class="chip${active}" data-brand="${escapeHtml(b.id)}" aria-pressed="${b.id === activeBrand}">${escapeHtml(b.label)}</button>`;
+        }).join("");
+      el.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeBrand = btn.getAttribute("data-brand") || "";
+          renderBrands();
+          renderCards();
+        });
+      });
+    }
+
     function renderCards() {
       const list = getFilteredSorted();
+      const countEl = document.getElementById("result-count");
+      countEl.textContent = `${list.length} / ${PRODUCTS.length} 件表示`;
       const el = document.getElementById("cards");
       if (!list.length) {
-        el.innerHTML = '<p class="empty">該当する商品がありません</p>';
+        el.innerHTML = '<p class="empty">該当する商品がありません。検索語やフィルターを変えてみてください。</p>';
         return;
       }
       el.innerHTML = list
@@ -4269,7 +4506,23 @@
       renderCards();
     });
 
+    document.getElementById("search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById("price-max").addEventListener("change", (e) => {
+      priceMax = Number(e.target.value) || 0;
+      renderCards();
+    });
+
+    document.getElementById("discount-min").addEventListener("change", (e) => {
+      discountMin = Number(e.target.value) || 0;
+      renderCards();
+    });
+
     renderFilters();
+    renderBrands();
     renderCards();
   </script>
 </body>
