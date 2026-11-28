@@ -44,11 +44,10 @@ jobs:
             echo "Add CREATORS_* secrets in repo Settings → Secrets and variables → Actions."
             exit 0
           fi
-          # Default partner tag if secret omitted
           export CREATORS_PARTNER_TAG="${CREATORS_PARTNER_TAG:-gvlog46-22}"
           node scripts/update-deals.mjs
 
-      - name: Commit if changed
+      - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -59,14 +58,4 @@ jobs:
             git commit -m "chore: refresh sale deals via Creators API"
             git push
           fi
-
-      - name: Deploy to Netlify
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: |
-          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
-            echo "NETLIFY_AUTH_TOKEN not set — skip deploy."
-            exit 0
-          fi
-          npx --yes netlify-cli deploy --prod --dir public --site "${NETLIFY_SITE_ID:-gadlog-sale-lp}"
+          # Netlify production updates via GitHub continuous deploy on push to main.

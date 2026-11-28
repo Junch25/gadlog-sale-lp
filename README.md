@@ -12,7 +12,8 @@
 python3 -m http.server 8765 --bind 127.0.0.1 --directory public
 ```
 
-Publish directory for Netlify is `public/` (root `index.html` is kept in sync).
+Publish directory for Netlify is `public/` (root `index.html` is kept in sync).  
+**Deploy:** Netlify ↔ GitHub continuous deploy publishes `main` pushes automatically (no Netlify token needed in Actions).
 
 ## Creators API auto-update
 
@@ -24,7 +25,7 @@ Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` whic
 4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — does not wipe)
 5. Updates `checked_at` on the page
 6. Writes `public/index.html` and root `index.html`
-7. Commits and deploys to Netlify when secrets are present
+7. Commits and **pushes to `main`** → Netlify rebuilds via GitHub integration
 
 ### Prerequisite (Amazon)
 
@@ -43,10 +44,8 @@ Repo → Settings → Secrets and variables → Actions:
 | `CREATORS_CREDENTIAL_SECRET` | Creators API Credential Secret (Client Secret) |
 | `CREATORS_CREDENTIAL_VERSION` | Credential version string (FE examples: `3.3` LWA or `2.3` Cognito — use the value shown when you create credentials) |
 | `CREATORS_PARTNER_TAG` | Associate partner tag for JP (this store: `gvlog46-22`) |
-| `NETLIFY_AUTH_TOKEN` | Netlify personal access token (deploy) |
-| `NETLIFY_SITE_ID` | Optional; site id or name (`gadlog-sale-lp` / `434f24cb-eaf2-4942-9f00-432d50452978`) |
 
-Optional env (local only): `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
+No `NETLIFY_*` secrets are required. Optional local-only env: `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
 
 ### Cron (JST)
 
@@ -92,4 +91,4 @@ Flags: `--max-new=6` (default), `--max-total=24` (default).
 
 - Static HTML/CSS/JS (no framework)
 - Node.js updater via `amazon-creator-api-sdk`
-- Netlify production hosting
+- Netlify production hosting (GitHub continuous deploy)
