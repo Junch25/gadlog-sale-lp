@@ -249,25 +249,34 @@ function parseProductsFromHtml(html) {
   }).filter((p) => p.name && p.url);
 }
 
+/** JSON for embedding inside an HTML <script> block (blocks </script> breakout). */
+function jsonForScript(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+}
+
 function serializeProducts(products) {
   const pretty = products.map((p) => {
     const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
-    const url =
+    let url =
       safeAmazonUrl(p.url) ||
       (isValidAsin(asin) ? affiliateUrl(asin) : "");
+    // Keep affiliate attribution on amazon.co.jp URLs we persist.
+    if (url && isValidAsin(asin)) {
+      url = affiliateUrl(asin);
+    }
     if (!url) {
       throw new Error(`Refusing to serialize product without safe Amazon URL: ${p.name}`);
     }
     const lines = [
       "      {",
-      `        category: ${JSON.stringify(String(p.category || ""))},`,
-      `        name: ${JSON.stringify(String(p.name || ""))},`,
+      `        category: ${jsonForScript(String(p.category || ""))},`,
+      `        name: ${jsonForScript(String(p.name || ""))},`,
       `        price_before: ${Number(p.price_before) || 0},`,
       `        price_now: ${Number(p.price_now) || 0},`,
       `        discount: ${Number(p.discount) || 0},`,
-      `        note: ${JSON.stringify(String(p.note || ""))},`,
-      `        url: ${JSON.stringify(url)},`,
-      `        status: ${JSON.stringify(String(p.status || ""))}`,
+      `        note: ${jsonForScript(String(p.note || ""))},`,
+      `        url: ${jsonForScript(url)},`,
+      `        status: ${jsonForScript(String(p.status || ""))}`,
       "      }",
     ];
     return lines.join("\n");
