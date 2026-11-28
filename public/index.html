@@ -810,7 +810,7 @@
         price_now: 59980,
         discount: 42,
         note: "ヒートシンク付き高速SSD。PS5増設の本命候補",
-        url: "https://www.amazon.co.jp/s?k=MZ-V9P2T0G-IT&tag=gvlog46-22",
+        url: "https://www.amazon.co.jp/dp/B0C6XP42SC?tag=gvlog46-22",
         status: ""
       },
       {
@@ -950,7 +950,7 @@
         price_now: 15800,
         discount: 36,
         note: "200Hzのゲーミングモニター。デスクの画面更新向け",
-        url: "https://www.amazon.co.jp/s?k=MSI+MAG+255F+E20&tag=gvlog46-22",
+        url: "https://www.amazon.co.jp/dp/B0DZ6S4MYT?tag=gvlog46-22",
         status: ""
       },
       {
@@ -4349,6 +4349,8 @@
         const u = new URL(String(url || ""), "https://www.amazon.co.jp");
         if (u.protocol !== "https:") return "";
         if (u.hostname !== "www.amazon.co.jp" && u.hostname !== "amazon.co.jp") return "";
+        // Product detail only — never /s? search results or keyword redirects
+        if (!/^\/(?:dp|gp\/product)\/[A-Z0-9]{10}(?:\/|$)/i.test(u.pathname)) return "";
         return u.href;
       } catch {
         return "";
@@ -4358,11 +4360,12 @@
     function productUrl(p) {
       const fromData = safeAmazonUrl(p.url);
       if (fromData) return fromData;
-      return (
-        "https://www.amazon.co.jp/s?k=" +
-        encodeURIComponent(String(p.name || "")) +
-        "&tag=gvlog46-22"
-      );
+      const asin = String(p.asin || "").toUpperCase();
+      if (/^[A-Z0-9]{10}$/.test(asin)) {
+        return "https://www.amazon.co.jp/dp/" + asin + "?tag=gvlog46-22";
+      }
+      // No search fallback — missing ASIN means no outbound link
+      return "";
     }
 
     function formatYen(n) {
@@ -4508,6 +4511,10 @@
       el.innerHTML = list
         .map((p) => {
           const ended = p.status === "終了";
+          const href = productUrl(p);
+          const cta = href
+            ? `<a class="btn-amazon" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer sponsored" referrerpolicy="no-referrer-when-downgrade">Amazonで見る</a>`
+            : `<span class="btn-amazon" aria-disabled="true">リンク未設定</span>`;
           return `
             <article class="card">
               <div class="card-top">
@@ -4520,7 +4527,7 @@
                 <span class="price-now">${formatYen(p.price_now)}<span>円</span></span>
               </div>
               <p class="card-note">${escapeHtml(p.note)}</p>
-              <a class="btn-amazon" href="${escapeHtml(productUrl(p))}" target="_blank" rel="noopener noreferrer sponsored" referrerpolicy="no-referrer-when-downgrade">Amazonで見る</a>
+              ${cta}
             </article>
           `;
         })
