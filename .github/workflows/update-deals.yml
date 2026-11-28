@@ -1,0 +1,68 @@
+name: Update GADGETLOG deals
+
+# ~09:00 and ~21:00 JST = 00:00 and 12:00 UTC
+on:
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+# Least privilege for commit+push of HTML only (no workflow edits, no packages write).
+permissions:
+  contents: write
+
+concurrency:
+  group: update-deals
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Creators API updater
+        env:
+          CREATORS_CREDENTIAL_ID: ${{ secrets.CREATORS_CREDENTIAL_ID }}
+          CREATORS_CREDENTIAL_SECRET: ${{ secrets.CREATORS_CREDENTIAL_SECRET }}
+          CREATORS_CREDENTIAL_VERSION: ${{ secrets.CREATORS_CREDENTIAL_VERSION }}
+          CREATORS_PARTNER_TAG: ${{ secrets.CREATORS_PARTNER_TAG }}
+          CREATORS_MARKETPLACE: www.amazon.co.jp
+        run: |
+          set -euo pipefail
+          # Never echo secret values. Presence check only.
+          if [ -z "${CREATORS_CREDENTIAL_ID:-}" ] || [ -z "${CREATORS_CREDENTIAL_SECRET:-}" ] || [ -z "${CREATORS_CREDENTIAL_VERSION:-}" ]; then
+            echo "Creators API secrets missing — running dry-run only (no live product merge)."
+            node scripts/update-deals.mjs --dry-run
+            echo "Add CREATORS_* secrets in repo Settings → Secrets and variables → Actions."
+            exit 0
+          fi
+          export CREATORS_PARTNER_TAG="${CREATORS_PARTNER_TAG:-gvlog46-22}"
+          node scripts/update-deals.mjs
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Live runs only rewrite HTML; dry-run may touch docs/dry-run-sample.json — do not auto-commit dry-run samples.
+          git add public/index.html index.html || true
+          if git diff --staged --quiet; then
+            echo "No HTML changes to commit."
+          else
+            git commit -m "chore: refresh sale deals via Creators API"
+            git push
+          fi
+          # Netlify production updates via GitHub continuous deploy on push to main.

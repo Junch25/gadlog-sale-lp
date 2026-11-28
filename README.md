@@ -33,6 +33,13 @@ Creators API (PA API via Creators API) requires Associates enrollment **and at l
 
 Docs: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/introduction
 
+### Security notes (static LP)
+
+- Client search/filters escape product fields before `innerHTML`; affiliate `href`s are allowlisted to `https://(www.)amazon.co.jp/…`.
+- External links use `rel="noopener noreferrer"` (Amazon CTAs also `sponsored`).
+- Netlify headers (`netlify.toml`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that still allows this page’s inline CSS/JS.
+- Creators API credentials stay in GitHub Actions secrets / local `.env` (gitignored). Affiliate tag remains `gvlog46-22`.
+
 ### Required GitHub Actions secrets
 
 **Never commit these values. Never paste them into chat.**  
@@ -49,11 +56,8 @@ No `NETLIFY_*` secrets are required. Optional local-only env: `CREATORS_MARKETPL
 
 ### Cron (JST)
 
-Workflow file (copy into place once):
-
-1. In GitHub, create `.github/workflows/update-deals.yml` from [`docs/github-actions-update-deals.yml`](docs/github-actions-update-deals.yml)  
-   (Pushing workflow files needs a token with the `workflow` scope; the updater code is already on `main`.)
-2. Or: `gh auth refresh -h github.com -s workflow` then move that file to `.github/workflows/` and push.
+Workflow file: [`.github/workflows/update-deals.yml`](.github/workflows/update-deals.yml)  
+(Mirror kept at [`docs/github-actions-update-deals.yml`](docs/github-actions-update-deals.yml).)
 
 | JST | UTC cron |
 |---|---|
