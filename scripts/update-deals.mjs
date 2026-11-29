@@ -90,6 +90,9 @@ const SEARCHES = [
   // Power / media / phone
   { keywords: "モバイルバッテリー Anker", searchIndex: "Electronics", category: "電源" },
   { keywords: "USB-C GaN 充電器", searchIndex: "Electronics", category: "電源" },
+  { keywords: "電源タップ セール", searchIndex: "Electronics", category: "電源タップ" },
+  { keywords: "OAタップ 雷ガード", searchIndex: "Electronics", category: "電源タップ" },
+  { keywords: "USB 電源タップ", searchIndex: "Electronics", category: "電源タップ" },
   { keywords: "Fire TV Stick", searchIndex: "Electronics", category: "映像・読書" },
   { keywords: "Kindle Paperwhite", searchIndex: "Electronics", category: "映像・読書" },
   { keywords: "iPhone SIMフリー", searchIndex: "Electronics", category: "スマートフォン" },
@@ -112,6 +115,7 @@ const NOTE_BY_CATEGORY = {
   PC周辺: "デスク周りの不便を減らしたい人へ",
   "映像・読書": "家での配信視聴・読書向け",
   電源: "旅行・外出の備えに",
+  電源タップ: "デスク周りのコンセント不足を解消したい人へ",
   スマートフォン: "機種変更を検討している人向け。条件は要確認",
   ウェアラブル: "日常使いの健康・通知チェック向け",
   タブレット: "持ち運び閲覧・軽い作業向け",
