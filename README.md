@@ -15,6 +15,12 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory public
 Publish directory for Netlify is `public/` (root `index.html` is kept in sync).  
 **Deploy:** Netlify ↔ GitHub continuous deploy publishes `main` pushes automatically (no Netlify token needed in Actions).
 
+If the apex URL stays on an old build while Deploy Previews are current, follow **[docs/netlify-production-cd.md](docs/netlify-production-cd.md)** (unlock / Trigger deploy / auto-publish). Quick check:
+
+```bash
+curl -sL https://gadlog-sale-lp.netlify.app/ | rg 'gadlog-deploy-marker|card-media-shot|電源タップ'
+```
+
 ## Creators API auto-update
 
 Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` which:

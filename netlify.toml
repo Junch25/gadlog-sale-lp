@@ -1,5 +1,10 @@
+# Static site: publish the mirrored catalog under public/ (root index.html is kept in sync).
+# No build step — Netlify GitHub CD should publish every push to production branch `main`.
+# If https://gadlog-sale-lp.netlify.app falls behind GitHub main while Deploy Previews still
+# work, production is likely locked / auto-publish off — see docs/netlify-production-cd.md.
 [build]
   publish = "public"
+  command = "echo 'gadlog-sale-lp: static publish from public/ (no compile)'"
 
 # Static LP hardening — Netlify already sends HSTS; these cover the rest.
 [[headers]]
