@@ -51,7 +51,8 @@ jobs:
             exit 0
           fi
           export CREATORS_PARTNER_TAG="${CREATORS_PARTNER_TAG:-gvlog46-22}"
-          node scripts/update-deals.mjs
+          # Soft total cap; script never drops existing catalog below its current size.
+          node scripts/update-deals.mjs --max-new=80 --max-total=500
 
       - name: Commit and push if changed
         run: |
