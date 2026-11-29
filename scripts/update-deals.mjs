@@ -3,8 +3,8 @@
  * GADGETLOG sale LP — Creators API deal updater
  *
  * Searches Amazon.co.jp for gadget/PC sale-ish items, merges NEW ASINs into
- * the PRODUCTS array in index.html / public/index.html (dedupe by ASIN),
- * updates checked_at, and never wipes the existing list.
+ * data/products.json (dedupe by ASIN), updates checked_at, and never wipes
+ * the existing list. Next.js App Router reads that JSON at build/runtime.
  *
  * Env (required for live API; dry-run without them):
  *   CREATORS_CREDENTIAL_ID
@@ -24,11 +24,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { runInNewContext } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
+const DATA_PATH = path.join(ROOT, "data", "products.json");
 
 const PARTNER_TAG = process.env.CREATORS_PARTNER_TAG || "gvlog46-22";
 const MARKETPLACE = process.env.CREATORS_MARKETPLACE || "www.amazon.co.jp";
@@ -149,7 +149,6 @@ function affiliateUrl(asin) {
   if (!isValidAsin(id)) {
     throw new Error(`Refusing affiliate URL for invalid ASIN: ${asin}`);
   }
-  // Partner tag is constrained; never interpolate arbitrary host/path.
   const tag = encodeURIComponent(PARTNER_TAG);
   return `https://www.amazon.co.jp/dp/${id}?tag=${tag}`;
 }
@@ -189,7 +188,6 @@ function safeImageUrl(url) {
     if (![...AMAZON_IMAGE_HOSTS].some((h) => host === h || host.endsWith(`.${h}`))) {
       return "";
     }
-    // Prefer Creators/product /images/I/ paths; reject unreliable /images/P/ ASIN stubs.
     if (!/^\/images\/I\//i.test(u.pathname)) return "";
     return u.href;
   } catch {
@@ -198,7 +196,7 @@ function safeImageUrl(url) {
 }
 
 /** ASIN P/ CDN stubs are often 1×1 GIFs — do not invent image URLs without Creators. */
-function asinImageUrl(asin) {
+function asinImageUrl() {
   return "";
 }
 
@@ -236,7 +234,6 @@ function roundDiscount(before, now) {
 
 function moneyToYen(money) {
   if (!money) return null;
-  // OffersV2 Money: amount may be string/number; currency JPY
   const raw = money.money ?? money.amount ?? money.Amount ?? money;
   if (typeof raw === "number") return Math.round(raw);
   if (typeof raw === "string") {
@@ -259,7 +256,6 @@ function extractOfferPrices(item) {
   const listing = listings[0] || {};
   const priceObj = listing.price || listing.Price || {};
   // Creators API: savingBasis is nested under listings.price (not a separate resource).
-  // Requesting offersV2.listings.savingBasis as a resource returns 400 FieldValidationFailed.
   const price =
     moneyToYen(priceObj) ||
     moneyToYen(priceObj.money) ||
@@ -298,16 +294,14 @@ function asinOf(item) {
 }
 
 function shortName(title) {
-  // Keep readable; strip marketing noise after first pipe / fullwidth separator
   let t = title.replace(/\s+/g, " ").trim();
   t = t.split(/[|｜]/)[0].trim();
   if (t.length > 48) t = t.slice(0, 47) + "…";
   return t;
 }
 
-function noteFor(category, title) {
+function noteFor(category) {
   const base = NOTE_BY_CATEGORY[category] || "ガジェット検討中の人向け";
-  // Stay under ~40 chars, no absolute performance claims
   return base.length > 40 ? base.slice(0, 40) : base;
 }
 
@@ -319,19 +313,18 @@ function mapItem(item, categoryHint) {
   const { price_now, price_before } = extractOfferPrices(item);
   if (price_now == null || price_now <= 0) return null;
   const before = price_before && price_before > price_now ? price_before : null;
-  // Prefer items that look like a sale (have a higher before price)
   if (!before) return null;
   const discount = roundDiscount(before, price_now);
-  if (discount < 10) return null; // weak / not clearly on sale
+  if (discount < 10) return null;
   const category = categoryHint || "PC周辺";
-  const image = extractImageUrl(item) || asinImageUrl(asin);
+  const image = extractImageUrl(item) || asinImageUrl();
   return {
     category,
     name: shortName(title),
     price_before: before,
     price_now,
     discount,
-    note: noteFor(category, title),
+    note: noteFor(category),
     url: affiliateUrl(asin),
     image,
     asin,
@@ -345,56 +338,50 @@ function extractAsinFromUrl(url) {
   return m ? m[1].toUpperCase() : "";
 }
 
-function parseProductsFromHtml(html) {
-  const m = html.match(/const PRODUCTS = (\[[\s\S]*?\]);/);
-  if (!m) throw new Error("Could not find PRODUCTS array in HTML");
-  // Trusted local file only — isolated context, no Node globals.
-  // Post-parse: drop non-Amazon URLs and normalize ASINs.
-  const products = runInNewContext(`(${m[1]})`, Object.create(null), {
-    timeout: 5000,
-    displayErrors: true,
-  });
-  if (!Array.isArray(products)) throw new Error("PRODUCTS must be an array");
+function normalizeProduct(p) {
+  const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
+  const url = isValidAsin(asin) ? affiliateUrl(asin) : safeAmazonUrl(p.url);
+  if (!p.name || !url || !isValidAsin(asin || extractAsinFromUrl(url))) {
+    return null;
+  }
+  const id = (asin || extractAsinFromUrl(url)).toUpperCase();
+  const image = safeImageUrl(p.image) || asinImageUrl();
+  return {
+    category: String(p.category || ""),
+    name: String(p.name || ""),
+    price_before: Number(p.price_before) || 0,
+    price_now: Number(p.price_now) || 0,
+    discount: Number(p.discount) || 0,
+    note: String(p.note || ""),
+    url: affiliateUrl(id),
+    image,
+    status: String(p.status || ""),
+    asin: id,
+  };
+}
+
+function parseProductsFromData(filePath) {
+  const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const list = Array.isArray(raw) ? raw : raw.products;
+  const checked_at = Array.isArray(raw) ? "" : String(raw.checked_at || "");
+  if (!Array.isArray(list)) throw new Error("products.json must contain a products array");
   const kept = [];
-  for (const p of products) {
-    const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
-    // Prefer ASIN → /dp/ affiliate URL so search/keyword URLs never persist.
-    const url = isValidAsin(asin)
-      ? affiliateUrl(asin)
-      : safeAmazonUrl(p.url);
-    if (!p.name || !url || !isValidAsin(asin || extractAsinFromUrl(url))) {
+  for (const p of list) {
+    const n = normalizeProduct(p);
+    if (!n) {
       console.warn(
         `Dropping product without product-detail ASIN URL: ${p.name || "(unnamed)"} (${p.url || "no url"})`
       );
       continue;
     }
-    const id = (asin || extractAsinFromUrl(url)).toUpperCase();
-    const image = safeImageUrl(p.image) || asinImageUrl(id);
-    kept.push({
-      category: String(p.category || ""),
-      name: String(p.name || ""),
-      price_before: Number(p.price_before) || 0,
-      price_now: Number(p.price_now) || 0,
-      discount: Number(p.discount) || 0,
-      note: String(p.note || ""),
-      url: affiliateUrl(id),
-      image,
-      status: String(p.status || ""),
-      asin: id,
-    });
+    kept.push(n);
   }
-  return kept;
+  return { products: kept, checked_at };
 }
 
-/** JSON for embedding inside an HTML <script> block (blocks </script> breakout). */
-function jsonForScript(value) {
-  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
-}
-
-function serializeProducts(products) {
-  const pretty = products.map((p) => {
+function serializePayload(products, checkedAt) {
+  const normalized = products.map((p) => {
     const asin = (p.asin || extractAsinFromUrl(p.url) || "").toUpperCase();
-    // Only product-detail affiliate links — never search URLs.
     if (!isValidAsin(asin)) {
       throw new Error(
         `Refusing to serialize product without ASIN (search URLs are not allowed): ${p.name}`
@@ -404,36 +391,26 @@ function serializeProducts(products) {
     if (!safeAmazonUrl(url)) {
       throw new Error(`Refusing to serialize product without safe Amazon URL: ${p.name}`);
     }
-    const image = safeImageUrl(p.image) || asinImageUrl(asin);
-    const lines = [
-      "      {",
-      `        category: ${jsonForScript(String(p.category || ""))},`,
-      `        name: ${jsonForScript(String(p.name || ""))},`,
-      `        price_before: ${Number(p.price_before) || 0},`,
-      `        price_now: ${Number(p.price_now) || 0},`,
-      `        discount: ${Number(p.discount) || 0},`,
-      `        note: ${jsonForScript(String(p.note || ""))},`,
-      `        url: ${jsonForScript(url)},`,
-      `        image: ${jsonForScript(image)},`,
-      `        status: ${jsonForScript(String(p.status || ""))}`,
-      "      }",
-    ];
-    return lines.join("\n");
+    return {
+      category: String(p.category || ""),
+      name: String(p.name || ""),
+      price_before: Number(p.price_before) || 0,
+      price_now: Number(p.price_now) || 0,
+      discount: Number(p.discount) || 0,
+      note: String(p.note || ""),
+      url,
+      image: safeImageUrl(p.image) || asinImageUrl(),
+      status: String(p.status || ""),
+      asin,
+    };
   });
-  return `const PRODUCTS = [\n${pretty.join(",\n")}\n    ];`;
-}
-
-function updateHtml(html, products, checkedAtLabel) {
-  let out = html.replace(/const PRODUCTS = \[[\s\S]*?\];/, serializeProducts(products));
-  out = out.replace(
-    /価格は[^<]*確認時点のものです/,
-    `価格は${checkedAtLabel} 確認時点のものです`
-  );
-  return out;
+  return {
+    checked_at: checkedAt,
+    products: normalized,
+  };
 }
 
 function mockItems() {
-  // Deterministic dry-run fixtures (not for production publish without API)
   return [
     {
       asin: "B0DRYRUN01",
@@ -479,10 +456,7 @@ function mockItems() {
 }
 
 async function createApi() {
-  const {
-    ApiClient,
-    DefaultApi,
-  } = require("amazon-creator-api-sdk");
+  const { ApiClient, DefaultApi } = require("amazon-creator-api-sdk");
   const client = new ApiClient();
   client.credentialId = process.env.CREATORS_CREDENTIAL_ID;
   client.credentialSecret = process.env.CREATORS_CREDENTIAL_SECRET;
@@ -499,8 +473,6 @@ async function searchLive(api) {
     req.keywords = q.keywords;
     req.searchIndex = q.searchIndex;
     req.itemCount = 10;
-    // Do NOT request offersV2.listings.savingBasis — invalid enum (400).
-    // savingBasis arrives nested under offersV2.listings.price when present.
     req.resources = [
       "itemInfo.title",
       "offersV2.listings.price",
@@ -524,7 +496,6 @@ async function searchLive(api) {
     } catch (err) {
       console.warn(`SearchItems failed for "${q.keywords}":`, err.message || err);
     }
-    // gentle pacing
     await new Promise((r) => setTimeout(r, 350));
   }
   return found;
@@ -540,7 +511,6 @@ async function refreshExisting(api, products) {
     const req = new GetItemsRequestContent();
     req.partnerTag = PARTNER_TAG;
     req.itemIds = chunk;
-    // Same resource allowlist as SearchItems — no offersV2.listings.savingBasis.
     req.resources = [
       "itemInfo.title",
       "offersV2.listings.price",
@@ -568,7 +538,7 @@ async function refreshExisting(api, products) {
         const image =
           extractImageUrl(item) ||
           safeImageUrl(updated[idx].image) ||
-          asinImageUrl(asin);
+          asinImageUrl();
         updated[idx] = {
           ...updated[idx],
           price_now,
@@ -600,7 +570,6 @@ function mergeProducts(existing, candidates) {
     added.push(c);
     if (added.length >= MAX_NEW) break;
   }
-  // Preserve original order, append new at end
   const merged = [];
   const seen = new Set();
   for (const p of existing) {
@@ -616,7 +585,6 @@ function mergeProducts(existing, candidates) {
     merged.push(a);
     seen.add(a.asin);
   }
-  // Never truncate the existing catalog. Cap only limits growth beyond max(MAX_TOTAL, existing).
   const floor = existing.length;
   const cap = Math.max(MAX_TOTAL, floor);
   if (merged.length > cap) {
@@ -633,14 +601,15 @@ function mergeProducts(existing, candidates) {
 }
 
 async function main() {
-  const htmlPath = path.join(ROOT, "public", "index.html");
-  const rootHtmlPath = path.join(ROOT, "index.html");
-  const html = fs.readFileSync(htmlPath, "utf8");
-  let existing = parseProductsFromHtml(html);
+  if (!fs.existsSync(DATA_PATH)) {
+    throw new Error(`Missing deal data file: ${DATA_PATH}`);
+  }
+  let { products: existing } = parseProductsFromData(DATA_PATH);
 
   console.log(`Mode: ${DRY_RUN ? "DRY-RUN (no live Creators API)" : "LIVE"}`);
   console.log(`Existing products: ${existing.length}`);
   console.log(`Partner tag: ${PARTNER_TAG} / marketplace: ${MARKETPLACE}`);
+  console.log(`Data file: ${DATA_PATH}`);
 
   let rawItems;
   if (DRY_RUN) {
@@ -656,12 +625,10 @@ async function main() {
     const mapped = mapItem(item, item._category);
     if (mapped) candidates.push(mapped);
   }
-  // Prefer higher discount
   candidates.sort((a, b) => b.discount - a.discount);
 
   const { merged, added } = mergeProducts(existing, candidates);
-  const checkedAt = jstCheckedAt();
-  const checkedLabel = `${checkedAt}`;
+  const checkedLabel = jstCheckedAt();
 
   const report = {
     mode: DRY_RUN ? "dry-run" : "live",
@@ -682,9 +649,10 @@ async function main() {
     })),
     total_after: merged.length,
     with_image: merged.filter((p) => Boolean(p.image)).length,
-    wrote_html: !DRY_RUN,
+    wrote_data: !DRY_RUN,
+    data_path: "data/products.json",
     note:
-      "Products are MERGED (deduped by ASIN). Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Image URLs come from Creators images.primary.large/medium (fallback: ASIN media CDN). Dry-run does not modify HTML. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN.",
+      "Products are MERGED (deduped by ASIN) into data/products.json. Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Image URLs come from Creators images.primary.large/medium. Dry-run does not modify data/products.json. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN. Vercel rebuilds via GitHub continuous deploy when this file is pushed to main.",
   };
 
   const docsDir = path.join(ROOT, "docs");
@@ -696,14 +664,14 @@ async function main() {
     console.log(`Wrote ${samplePath}`);
     console.log(JSON.stringify(report, null, 2));
     console.log(
-      "\nDry-run used mock ASINs and did not modify HTML. Set CREATORS_* secrets and re-run without --dry-run for live data."
+      "\nDry-run used mock ASINs and did not modify data/products.json. Set CREATORS_* secrets and re-run without --dry-run for live data."
     );
     return;
   }
 
-  const nextHtml = updateHtml(html, merged, checkedLabel);
-  fs.writeFileSync(htmlPath, nextHtml);
-  fs.writeFileSync(rootHtmlPath, nextHtml);
+  const payload = serializePayload(merged, checkedLabel);
+  fs.mkdirSync(path.dirname(DATA_PATH), { recursive: true });
+  fs.writeFileSync(DATA_PATH, JSON.stringify(payload, null, 2) + "\n");
   console.log(JSON.stringify(report, null, 2));
 }
 

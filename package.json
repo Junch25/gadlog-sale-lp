@@ -2,8 +2,12 @@
   "name": "gadlog-sale-lp",
   "version": "1.0.0",
   "private": true,
-  "description": "GADGETLOG sale summary landing page with Creators API updater",
+  "description": "GADGETLOG sale summary landing page (Next.js App Router) with Creators API updater",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
     "update-deals": "node scripts/update-deals.mjs",
     "update-deals:dry": "node scripts/update-deals.mjs --dry-run"
   },
@@ -16,6 +20,15 @@
     "node": ">=18"
   },
   "dependencies": {
-    "amazon-creator-api-sdk": "^1.2.0"
+    "amazon-creator-api-sdk": "^1.2.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
   }
 }

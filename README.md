@@ -1,6 +1,6 @@
 # GADGETLOG セールまとめ LP
 
-常設のガジェットセールまとめページ（Amazon アソシエイト）。
+常設のガジェットセールまとめページ（Amazon アソシエイト）。**Next.js App Router** → **Vercel**。
 
 - **Live (Vercel):** https://gadlog-sale-lp.vercel.app （初回 Import 後に確定。手順: [docs/vercel-setup.md](docs/vercel-setup.md)）
 - **Legacy Netlify:** https://gadlog-sale-lp.netlify.app （無料枠超過・本番 CD 停止想定 — 新規公開は使わない）
@@ -9,19 +9,20 @@
 ## Local site
 
 ```bash
-# static
-python3 -m http.server 8765 --bind 127.0.0.1 --directory public
+npm install
+npm run dev
+# → http://localhost:3000
 ```
 
-Publish directory is **`public/`**（root `index.html` は同期コピー）。  
-**Deploy:** Vercel ↔ GitHub continuous deploy が `main` への push を自動公開（Actions に `VERCEL_TOKEN` は不要）。  
-セットアップ手順（日本語）: **[docs/vercel-setup.md](docs/vercel-setup.md)**
-
-確認例:
+Production check:
 
 ```bash
-curl -sL https://gadlog-sale-lp.vercel.app/ | rg 'gadlog-deploy-marker|card-media-shot|電源タップ'
+npm run build && npm start
 ```
+
+**Deploy:** Vercel ↔ GitHub continuous deploy が `main` への push を自動公開（Actions に `VERCEL_TOKEN` は不要）。  
+セットアップ手順（日本語）: **[docs/vercel-setup.md](docs/vercel-setup.md)**  
+Import 時は **Framework = Next.js / Root = リポジトリ直下**。旧静的の **Output Directory = `public` は使わない**。
 
 ## Creators API auto-update
 
@@ -30,10 +31,9 @@ Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` whic
 1. Calls Amazon **Creators API** (`SearchItems` + `GetItems`) on marketplace `www.amazon.co.jp`
 2. Searches scoped gadget/PC categories (storage, PC parts, PC peripherals, plus audio/power/phones/e-readers kept on the LP). This is **not** a dump of every Amazon.jp sale ASIN — Creators `SearchItems` is keyword-scoped.
 3. Builds affiliate URLs with **`tag=gvlog46-22`** (`/dp/{ASIN}` only — never `/s?` search URLs)
-4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — existing cards are never truncated by `--max-total`)
-5. Updates `checked_at` on the page
-6. Writes `public/index.html` and root `index.html`
-7. Commits and **pushes to `main`** → Vercel rebuilds via GitHub integration
+4. **Merges** new ASINs into the existing catalog in **`data/products.json`** (dedupe — existing cards are never truncated by `--max-total`)
+5. Updates `checked_at` in that JSON
+6. Commits and **pushes to `main`** → Vercel rebuilds the Next.js app via GitHub integration
 
 ### Prerequisite (Amazon)
 
@@ -41,11 +41,11 @@ Creators API (PA API via Creators API) requires Associates enrollment **and at l
 
 Docs: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/introduction
 
-### Security notes (static LP)
+### Security notes
 
-- Client search/filters escape product fields before `innerHTML`; affiliate `href`s are allowlisted to `https://(www.)amazon.co.jp/…`.
+- Client search/filters render via React (escaped text); affiliate `href`s are allowlisted to `https://(www.)amazon.co.jp/dp|gp/product/…`.
 - External links use `rel="noopener noreferrer"` (Amazon CTAs also `sponsored`).
-- Vercel headers (`vercel.json`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that allows this page’s inline CSS/JS (`script-src 'self' 'unsafe-inline'`). `img-src` allows `https:` so Amazon product CDNs (`m.media-amazon.com` など) load. (Netlify-era CSP omitted `'self'` only to block the edge-injected badge HUD — not needed on Vercel.)
+- Security headers via `next.config.ts` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP). CSP allows Amazon image CDNs (`img-src … https:`) and Google Fonts; scripts are `'self' 'unsafe-inline'` for Next.
 - Creators API credentials stay in GitHub Actions secrets / local `.env` (gitignored). Affiliate tag remains `gvlog46-22`.
 
 ### Required GitHub Actions secrets
@@ -80,14 +80,14 @@ Also runnable via **Actions → Update GADGETLOG deals → Run workflow** after 
 npm install
 
 # No credentials → dry-run with mock ASINs + docs/dry-run-sample.json
-node scripts/update-deals.mjs --dry-run
+npm run update-deals:dry
 
 # Live (export secrets in your shell; do not commit them)
 export CREATORS_CREDENTIAL_ID=...
 export CREATORS_CREDENTIAL_SECRET=...
 export CREATORS_CREDENTIAL_VERSION=...
 export CREATORS_PARTNER_TAG=gvlog46-22
-node scripts/update-deals.mjs
+npm run update-deals
 ```
 
 Flags: `--max-new=80` (default), `--max-total=500` (default soft cap; never drops below the current catalog size).
@@ -102,6 +102,7 @@ Flags: `--max-new=80` (default), `--max-total=500` (default soft cap; never drop
 
 ## Stack
 
-- Static HTML/CSS/JS (no framework)
+- Next.js (App Router) + TypeScript + React
+- Deal catalog: `data/products.json` (updated by Creators API script)
 - Node.js updater via `amazon-creator-api-sdk`
-- Vercel production hosting (GitHub continuous deploy; Output Directory `public`)
+- Vercel production hosting (GitHub continuous deploy)

@@ -8,7 +8,7 @@ on:
     - cron: "0 12 * * *"
   workflow_dispatch:
 
-# Least privilege for commit+push of HTML only (no workflow edits, no packages write).
+# Least privilege for commit+push of deal data only (no workflow edits, no packages write).
 permissions:
   contents: write
 
@@ -59,12 +59,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Live runs only rewrite HTML; dry-run may touch docs/dry-run-sample.json — do not auto-commit dry-run samples.
-          git add public/index.html index.html || true
+          # Live runs rewrite data/products.json; dry-run may touch docs/dry-run-sample.json — do not auto-commit dry-run samples.
+          git add data/products.json || true
           if git diff --staged --quiet; then
-            echo "No HTML changes to commit."
+            echo "No deal data changes to commit."
           else
             git commit -m "chore: refresh sale deals via Creators API"
             git push
           fi
-          # Vercel production updates via GitHub continuous deploy on push to main.
+          # Vercel production rebuilds via GitHub continuous deploy on push to main (Next.js).

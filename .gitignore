@@ -10,3 +10,11 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+
+# Next.js
+.next/
+out/
+*.tsbuildinfo
+
+# Legacy extraction scratch (local only)
+_legacy_static/
