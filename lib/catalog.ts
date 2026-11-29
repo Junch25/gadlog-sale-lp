@@ -143,9 +143,6 @@ export function filterAndSort(
     case "discount-desc":
       list.sort((a, b) => b.discount - a.discount);
       break;
-    case "discount-asc":
-      list.sort((a, b) => a.discount - b.discount);
-      break;
     default:
       list.sort((a, b) => a._i - b._i);
   }
