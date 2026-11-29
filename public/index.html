@@ -474,34 +474,42 @@
       border-color: rgba(255, 110, 30, 0.35);
     }
 
+    /* Identical well for every card: fixed pad + flex-centered contain */
     .card-media {
+      --media-pad: 1.05rem;
       position: relative;
       aspect-ratio: 4 / 3;
       width: 100%;
-      background: #f1f2f4;
+      box-sizing: border-box;
+      background: #ffffff;
+      border-bottom: 1px solid rgba(17, 19, 24, 0.06);
       overflow: hidden;
-      isolation: isolate;
     }
 
-    /* Shared padded frame so every Amazon photo aligns the same way */
-    .card-media-frame {
+    .card-media-shot {
       position: absolute;
-      inset: 11%;
-      display: grid;
-      place-items: center;
+      inset: var(--media-pad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      transition: scale 0.35s var(--ease);
+      transform-origin: center center;
     }
 
     .card-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
       display: block;
-      transition: transform 0.35s var(--ease), opacity 0.2s ease;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center center;
     }
 
-    .card:hover .card-media:not(.is-fallback) img {
-      transform: scale(1.03);
+    .card:hover .card-media:not(.is-fallback) .card-media-shot {
+      scale: 1.03;
     }
 
     .card-media-fallback {
@@ -509,23 +517,26 @@
       inset: 0;
       display: none;
       place-items: center;
-      gap: 0.35rem;
+      align-content: center;
+      justify-items: center;
+      gap: 0.4rem;
+      padding: 1.05rem;
+      box-sizing: border-box;
       font-family: var(--font-display);
       font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: rgba(17, 19, 24, 0.28);
-      background:
-        linear-gradient(180deg, #f4f5f7 0%, #eceef1 100%);
+      background: #ffffff;
       pointer-events: none;
     }
 
     .card-media-fallback::before {
       content: "";
-      width: 2.1rem;
-      height: 2.1rem;
-      border: 1.5px solid rgba(17, 19, 24, 0.16);
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 1.5px solid rgba(17, 19, 24, 0.14);
       border-radius: 0.35rem;
       background:
         linear-gradient(135deg, transparent 46%, rgba(255, 110, 30, 0.55) 46%, rgba(255, 110, 30, 0.55) 54%, transparent 54%);
@@ -535,8 +546,7 @@
       display: grid;
     }
 
-    .card-media.is-fallback img {
-      opacity: 0;
+    .card-media.is-fallback .card-media-shot {
       visibility: hidden;
     }
 
@@ -894,10 +904,7 @@
 
       .card-media {
         aspect-ratio: 4 / 3;
-      }
-
-      .card-media-frame {
-        inset: 12%;
+        --media-pad: 0.9rem;
       }
 
       .card-body {
@@ -1086,7 +1093,7 @@
         discount: 21,
         note: "iPhoneユーザーの本命。ノイズキャンセリング重視ならこれ",
         url: "https://www.amazon.co.jp/dp/B0FQFQDN6K?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQFQDN6K.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61kX%2BMI8wvL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1097,7 +1104,7 @@
         discount: 17,
         note: "Android勢の定番ノイキャン。音質とアプリのバランスが良い",
         url: "https://www.amazon.co.jp/dp/B0CBKS4THP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CBKS4THP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/41IMWo%2BohzL._AC_SL1100_.jpg",
         status: ""
       },
       {
@@ -1108,7 +1115,7 @@
         discount: 20,
         note: "ハイエンドSoundcore。ケースディスプレイ付き",
         url: "https://www.amazon.co.jp/dp/B0GK1QFGF6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GK1QFGF6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61lUX1NgtCL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1119,7 +1126,7 @@
         discount: 33,
         note: "1万円切りでLDAC対応のコスパ枠",
         url: "https://www.amazon.co.jp/dp/B0DRVB48LJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DRVB48LJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61%2BAmwttHaL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1130,7 +1137,7 @@
         discount: 36,
         note: "耳を塞がない開放型。作業中のながら聴きに",
         url: "https://www.amazon.co.jp/dp/B0DLGJCTPK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DLGJCTPK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61CLvIvURiL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1141,7 +1148,7 @@
         discount: 37,
         note: "オーバーイヤーの上位。長時間装着向け",
         url: "https://www.amazon.co.jp/dp/B0D4VMVCFX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D4VMVCFX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51wSBU-8BaL._AC_SL1200_.jpg",
         status: ""
       },
       {
@@ -1152,7 +1159,7 @@
         discount: 23,
         note: "ノイキャン付きヘッドホンの入門帯",
         url: "https://www.amazon.co.jp/dp/B0C6MK4LXR?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C6MK4LXR.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51l80KVua0L._AC_SL1200_.jpg",
         status: ""
       },
       {
@@ -1163,7 +1170,7 @@
         discount: 25,
         note: "5千円切りのノイキャン。サブ機・通勤用に",
         url: "https://www.amazon.co.jp/dp/B0FNRS5WB2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FNRS5WB2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51nHT2kQ1bL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1174,7 +1181,7 @@
         discount: 27,
         note: "手元に置くスマートスピーカー入門。声での操作向け",
         url: "https://www.amazon.co.jp/dp/B09B8SZLLG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09B8SZLLG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/7192zNrJLDL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1185,7 +1192,7 @@
         discount: 50,
         note: "画面付きEcho。天気・タイマー・通話をデスクに",
         url: "https://www.amazon.co.jp/dp/B09B2T3QBN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09B2T3QBN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61dWjAzhGbL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -1196,7 +1203,7 @@
         discount: 42,
         note: "ヒートシンク付き高速SSD。PS5増設の本命候補",
         url: "https://www.amazon.co.jp/dp/B0C6XP42SC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C6XP42SC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51BLQjo6ERL._SL1500_.jpg",
         status: ""
       },
       {
@@ -1207,7 +1214,7 @@
         discount: 50,
         note: "テレビで配信を見る最短ルート。今回半額",
         url: "https://www.amazon.co.jp/dp/B0GSHC4PWG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GSHC4PWG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61bxBX5mtbL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1218,7 +1225,7 @@
         discount: 43,
         note: "フルHDテレビ向けの手軽な配信スティック",
         url: "https://www.amazon.co.jp/dp/B0DVJ64ZLT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVJ64ZLT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61JrE2PYngL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1229,7 +1236,7 @@
         discount: 46,
         note: "Dolby対応の4K配信を求める人向け",
         url: "https://www.amazon.co.jp/dp/B0G11PC4TY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G11PC4TY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1240,7 +1247,7 @@
         discount: 27,
         note: "Wi-Fi 6E対応の上位スティック",
         url: "https://www.amazon.co.jp/dp/B0BW37QY2V?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BW37QY2V.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61dPQpIF4%2BL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1251,7 +1258,7 @@
         discount: 37,
         note: "ハンズフリー操作向けの据え置き型Fire TV",
         url: "https://www.amazon.co.jp/dp/B09BZY8HBN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09BZY8HBN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1262,7 +1269,7 @@
         discount: 17,
         note: "2026年モデル。薄く軽く速くなった入門Kindle",
         url: "https://www.amazon.co.jp/dp/B0G4SMGD8C?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G4SMGD8C.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81kbWFd3AfL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1273,7 +1280,7 @@
         discount: 25,
         note: "読書専用端末。目が疲れにくい",
         url: "https://www.amazon.co.jp/dp/B0CFPL6CFY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CFPL6CFY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81avQx826IL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1284,7 +1291,7 @@
         discount: 29,
         note: "カラー電子ペーパー。マンガも表紙も色付きで",
         url: "https://www.amazon.co.jp/dp/B0CX8MT2M2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CX8MT2M2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71TSGT8v5mL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1295,7 +1302,7 @@
         discount: 22,
         note: "手書きノート向けの大画面Kindle",
         url: "https://www.amazon.co.jp/dp/B0FBSC6CPR?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FBSC6CPR.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1306,7 +1313,7 @@
         discount: 40,
         note: "大容量で旅行・出張の備えに",
         url: "https://www.amazon.co.jp/dp/B0DT4RGDSJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DT4RGDSJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1317,7 +1324,7 @@
         discount: 22,
         note: "ノートPCもまとめて充電。折りたたみプラグ",
         url: "https://www.amazon.co.jp/dp/B0D73JBJ56?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D73JBJ56.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1328,7 +1335,7 @@
         discount: 15,
         note: "通知・運動・睡眠の入門モデル",
         url: "https://www.amazon.co.jp/dp/B0FRZ3C3VN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FRZ3C3VN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1339,7 +1346,7 @@
         discount: 23,
         note: "薄さ特化モデル。eSIMのみ等の条件は要確認",
         url: "https://www.amazon.co.jp/dp/B0FQG5SZS9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQG5SZS9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1350,7 +1357,7 @@
         discount: 36,
         note: "200Hzのゲーミングモニター。デスクの画面更新向け",
         url: "https://www.amazon.co.jp/dp/B0DZ6S4MYT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DZ6S4MYT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61-6y39n%2BjL._AC_SL1200_.jpg",
         status: ""
       },
       {
@@ -1361,7 +1368,7 @@
         discount: 25,
         note: "ベッドサイド向けスマートクロック。Alexa連携",
         url: "https://www.amazon.co.jp/dp/B0GFY9GN5Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GFY9GN5Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/714GFQIPDCL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1372,7 +1379,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVY16635?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVY16635.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1383,7 +1390,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08P45YTTL?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08P45YTTL.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1394,7 +1401,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVXZDJ6H?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVXZDJ6H.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51s5XPsmbOL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1405,7 +1412,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVXXFVWT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVXXFVWT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1416,7 +1423,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVY2YM31?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVY2YM31.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61ec3sDCF5L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1427,7 +1434,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0812Y562C?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0812Y562C.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1438,7 +1445,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07WR3B76F?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07WR3B76F.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1449,7 +1456,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0HDBSF3LK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0HDBSF3LK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71iiucfp9tL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1460,7 +1467,7 @@
         discount: 35,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FMY9TXLV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FMY9TXLV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71jRJMDi12L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1471,7 +1478,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08RX3TWJZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08RX3TWJZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1482,7 +1489,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DT48TBB6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DT48TBB6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1493,7 +1500,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DN6ZQ3PD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DN6ZQ3PD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1504,7 +1511,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B091KNN72M?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B091KNN72M.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/610HxlYpAmL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1515,7 +1522,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C5JQ68FY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C5JQ68FY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71bBCTIvIIL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1526,7 +1533,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DM8RW2TK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DM8RW2TK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1537,7 +1544,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0HCVGF21L?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0HCVGF21L.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1548,7 +1555,7 @@
         discount: 6,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F18GPWG1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F18GPWG1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61eYxxQ8-0L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1559,7 +1566,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G34G6M7B?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G34G6M7B.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1570,7 +1577,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D7HVQPTQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D7HVQPTQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61UlFBoqORL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1581,7 +1588,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08Z2Y2L4F?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08Z2Y2L4F.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1592,7 +1599,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07YD5F561?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07YD5F561.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1603,7 +1610,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GLNJVTQV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GLNJVTQV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71zKh5HFmbL._AC_SL1350_.jpg",
         status: ""
       },
       {
@@ -1614,7 +1621,7 @@
         discount: 34,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVHCW9G9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVHCW9G9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1625,7 +1632,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPHH5YYQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPHH5YYQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1636,7 +1643,7 @@
         discount: 52,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D9N48Q5M?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D9N48Q5M.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71UJRk49aOL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1647,7 +1654,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CC4V3CJ2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CC4V3CJ2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1658,7 +1665,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CTQ3RYJ8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CTQ3RYJ8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1669,7 +1676,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPGY3WBV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPGY3WBV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1680,7 +1687,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H4SK9VB7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H4SK9VB7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1691,7 +1698,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CLL7352V?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CLL7352V.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/715V5q9rVPL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1702,7 +1709,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVGSZ54Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVGSZ54Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1713,7 +1720,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GNR2BRX3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GNR2BRX3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1724,7 +1731,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D3ZYLJC1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D3ZYLJC1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1735,7 +1742,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GR8RD6YY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GR8RD6YY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1746,7 +1753,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DDSHVKKW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DDSHVKKW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61h1VhET7vL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -1757,7 +1764,7 @@
         discount: 45,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C5DCLM6Z?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C5DCLM6Z.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1768,7 +1775,7 @@
         discount: 39,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DKTCM4P3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DKTCM4P3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71FVt%2B3BtkL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1779,7 +1786,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F6MDFB8X?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F6MDFB8X.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81sAqicwYCL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1790,7 +1797,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BZMHZ981?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BZMHZ981.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1801,7 +1808,7 @@
         discount: 38,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G4LCJJZD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G4LCJJZD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1812,7 +1819,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H6L4GRNC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H6L4GRNC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1823,7 +1830,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CBPF2ZJ1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CBPF2ZJ1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/41DEIMfRNbL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -1834,7 +1841,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BXF5DN5J?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BXF5DN5J.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61LqnECn%2BlL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1845,7 +1852,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09MLDB7R8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09MLDB7R8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1856,7 +1863,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CV4SQVW5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CV4SQVW5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1867,7 +1874,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G33XHTV5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G33XHTV5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1878,7 +1885,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B06Y25HGB9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B06Y25HGB9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/413jW56VYnL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -1889,7 +1896,7 @@
         discount: 33,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B00KBP297G?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B00KBP297G.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1900,7 +1907,7 @@
         discount: 28,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08PTPTMH5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08PTPTMH5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1911,7 +1918,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08TJRVWV1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08TJRVWV1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1922,7 +1929,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CH2X5LBX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CH2X5LBX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61%2BB0wJtRFL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1933,7 +1940,7 @@
         discount: 51,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H395BDKP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H395BDKP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51NpRMBq29L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1944,7 +1951,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0B219HC22?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0B219HC22.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1955,7 +1962,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09377HXFX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09377HXFX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1966,7 +1973,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08CXF3VH9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08CXF3VH9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71GVtEen1WL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -1977,7 +1984,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B089PWJQJJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B089PWJQJJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1988,7 +1995,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F3JBSZVW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F3JBSZVW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -1999,7 +2006,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08PTN7WJ6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08PTN7WJ6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71TfR%2BL7NxL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2010,7 +2017,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H4YT3SGM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H4YT3SGM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71cD9vSBqvL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2021,7 +2028,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H4Z2V6B6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H4Z2V6B6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2032,7 +2039,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0B21CCXT9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0B21CCXT9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2043,7 +2050,7 @@
         discount: 39,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BB24D97C?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BB24D97C.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81zvRJGtEDL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2054,7 +2061,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H7R178SG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H7R178SG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2065,7 +2072,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DKFMSMYK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DKFMSMYK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2076,7 +2083,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G8JMLXNQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G8JMLXNQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61NH4a3YqFL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2087,7 +2094,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVZSG8D5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVZSG8D5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2098,7 +2105,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08166SLDF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08166SLDF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2109,7 +2116,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D6NN6TM7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D6NN6TM7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61RfWUr4kvL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2120,7 +2127,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DX7JJ87N?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DX7JJ87N.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71pbQfqmpsL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2131,7 +2138,7 @@
         discount: 34,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CVQMD2DF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CVQMD2DF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2142,7 +2149,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F8Q96N8G?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F8Q96N8G.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81RxWmzZboL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2153,7 +2160,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H2NCCDQG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H2NCCDQG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2164,7 +2171,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FBLSMC3P?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FBLSMC3P.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/710tBrks1ML._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2175,7 +2182,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BH9DXY38?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BH9DXY38.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2186,7 +2193,7 @@
         discount: 46,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJS3JG12?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJS3JG12.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71SVCxoST3L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2197,7 +2204,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F4VGZWP5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F4VGZWP5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2208,7 +2215,7 @@
         discount: 6,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQLHVQSF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQLHVQSF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71rZeGkdRnL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2219,7 +2226,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJN9PNFB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJN9PNFB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81mWxkj0TKL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2230,7 +2237,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPMQJ2W7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPMQJ2W7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2241,7 +2248,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08H4VLLGZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08H4VLLGZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2252,7 +2259,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B083WG2VDF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B083WG2VDF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2263,7 +2270,7 @@
         discount: 28,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPLPL5KJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPLPL5KJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2274,7 +2281,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FRFRBLKK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FRFRBLKK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2285,7 +2292,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQXC3FWC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQXC3FWC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71aksX%2BIRvL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2296,7 +2303,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DNRWQZFP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DNRWQZFP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2307,7 +2314,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FH5T5DM3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FH5T5DM3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2318,7 +2325,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQXNXMBZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQXNXMBZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/715%2BWzmWrwL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2329,7 +2336,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H97F3XQ6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H97F3XQ6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2340,7 +2347,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BTTZFQTP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BTTZFQTP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71Gm7vworoL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2351,7 +2358,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GNCQY6VY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GNCQY6VY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81B7-AbJ-zL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2362,7 +2369,7 @@
         discount: 37,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DK4W2HM5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DK4W2HM5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2373,7 +2380,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D1CGL7D1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D1CGL7D1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2384,7 +2391,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DT1KH1BT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DT1KH1BT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2395,7 +2402,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FVLXMKFR?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FVLXMKFR.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2406,7 +2413,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DLWGG85P?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DLWGG85P.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61NTew7Du%2BL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2417,7 +2424,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CGZHQ223?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CGZHQ223.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71-XBy9VX7L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2428,7 +2435,7 @@
         discount: 42,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D9GWQPDM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D9GWQPDM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2439,7 +2446,7 @@
         discount: 39,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DF7DH5Z5?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DF7DH5Z5.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2450,7 +2457,7 @@
         discount: 44,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DF7CZ9D8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DF7CZ9D8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/718andDifNL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2461,7 +2468,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CV3NFPKW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CV3NFPKW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2472,7 +2479,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DF79SWMJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DF79SWMJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2483,7 +2490,7 @@
         discount: 33,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DTHX5T88?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DTHX5T88.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81kpaXVt%2B4L._SL1500_.jpg",
         status: ""
       },
       {
@@ -2494,7 +2501,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FLTZ2SHM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FLTZ2SHM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2505,7 +2512,7 @@
         discount: 38,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CJY3DYQ3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CJY3DYQ3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71kNp%2BhhyEL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2516,7 +2523,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FM3TNPLX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FM3TNPLX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2527,7 +2534,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GL55ZFGQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GL55ZFGQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2538,7 +2545,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G183ZH12?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G183ZH12.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2549,7 +2556,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DN5RYFMY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DN5RYFMY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2560,7 +2567,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BSLS6YRG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BSLS6YRG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61thPmdVQyL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2571,7 +2578,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H82SSBD3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H82SSBD3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2582,7 +2589,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FNMP513T?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FNMP513T.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2593,7 +2600,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09798HVH6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09798HVH6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2604,7 +2611,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D6BFBLTK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D6BFBLTK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71ppn7ur0oL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2615,7 +2622,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07FQ8CRDM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07FQ8CRDM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61d5W3pMcwL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -2626,7 +2633,7 @@
         discount: 52,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F5SNTBNC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F5SNTBNC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2637,7 +2644,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C2RSPHBF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C2RSPHBF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2648,7 +2655,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D54QS3KS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D54QS3KS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2659,7 +2666,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FB8NNB6W?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FB8NNB6W.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2670,7 +2677,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DLP34ZJX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DLP34ZJX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61OcrXmB7BL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2681,7 +2688,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DLWFBHSL?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DLWFBHSL.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2692,7 +2699,7 @@
         discount: 6,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FB84BYLM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FB84BYLM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71dfKxmp%2BnL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2703,7 +2710,7 @@
         discount: 29,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G185674R?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G185674R.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2714,7 +2721,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G2LVJN54?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G2LVJN54.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2725,7 +2732,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FVXNS15D?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FVXNS15D.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71%2BQWFNlbpL._SL1500_.jpg",
         status: ""
       },
       {
@@ -2736,7 +2743,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B00CD8AFT8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B00CD8AFT8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/718QD8RiMDL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2747,7 +2754,7 @@
         discount: 50,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09T3B4SYX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09T3B4SYX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2758,7 +2765,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DTP81VJ3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DTP81VJ3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2769,7 +2776,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0B4NN6DVP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0B4NN6DVP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2780,7 +2787,7 @@
         discount: 48,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0886K75W2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0886K75W2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2791,7 +2798,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BP28L3Z3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BP28L3Z3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2802,7 +2809,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CT1ZFDG3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CT1ZFDG3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2813,7 +2820,7 @@
         discount: 34,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B076H2CHN3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B076H2CHN3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2824,7 +2831,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVBSFBG7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVBSFBG7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/711EtZY3PXL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2835,7 +2842,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQPMJ6MJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQPMJ6MJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2846,7 +2853,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPJ9K8WK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPJ9K8WK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2857,7 +2864,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F32NVN1T?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F32NVN1T.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2868,7 +2875,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FC2894RQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FC2894RQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2879,7 +2886,7 @@
         discount: 44,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F18KF4HH?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F18KF4HH.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61BVpY0X4%2BL._AC_SL1200_.jpg",
         status: ""
       },
       {
@@ -2890,7 +2897,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GYPH4QDC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GYPH4QDC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71RYLqd8zZL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2901,7 +2908,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F9NMJQSQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F9NMJQSQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2912,7 +2919,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJD9FGMV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJD9FGMV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2923,7 +2930,7 @@
         discount: 37,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G64MTRSC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G64MTRSC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81JOhQ8zoIL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -2934,7 +2941,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F6D19M1C?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F6D19M1C.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2945,7 +2952,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G79998VY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G79998VY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2956,7 +2963,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJNJN6PK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJNJN6PK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2967,7 +2974,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FDG6FVN6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FDG6FVN6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2978,7 +2985,7 @@
         discount: 28,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GYPX2NVV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GYPX2NVV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -2989,7 +2996,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DLG5LM3S?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DLG5LM3S.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71UwND%2BzipL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3000,7 +3007,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FQBZ2YW7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQBZ2YW7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3011,7 +3018,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GR4Q6FL4?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GR4Q6FL4.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3022,7 +3029,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FQV3222X?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQV3222X.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3033,7 +3040,7 @@
         discount: 38,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G26LGDXC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G26LGDXC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3044,7 +3051,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GYPVGG2D?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GYPVGG2D.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3055,7 +3062,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H5B553J1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H5B553J1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71Tfxfoig7L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3066,7 +3073,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FGD3ZHRS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FGD3ZHRS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3077,7 +3084,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FCSFZYZ1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FCSFZYZ1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71zOBlLYFAL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3088,7 +3095,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GQ789GKG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GQ789GKG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3099,7 +3106,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FTZCH92Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FTZCH92Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71ui8VJryKL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3110,7 +3117,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CP91ZJF9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CP91ZJF9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3121,7 +3128,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F6T1GW8G?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F6T1GW8G.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71MMM%2BUJSML._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3132,7 +3139,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FX4V8L8N?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FX4V8L8N.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3143,7 +3150,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GL7QQD2W?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GL7QQD2W.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71EJrg0rnCL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3154,7 +3161,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F1MWTVDZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F1MWTVDZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3165,7 +3172,7 @@
         discount: 35,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H3PX89S4?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H3PX89S4.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3176,7 +3183,7 @@
         discount: 35,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DBR7BVGK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DBR7BVGK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3187,7 +3194,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FX42YJQC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FX42YJQC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3198,7 +3205,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H1C6191D?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H1C6191D.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3209,7 +3216,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H5BPYLC6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H5BPYLC6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3220,7 +3227,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FQ9Z553V?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQ9Z553V.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3231,7 +3238,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07JB6Q58L?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07JB6Q58L.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3242,7 +3249,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B005EJH6RW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B005EJH6RW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3253,7 +3260,7 @@
         discount: 12,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09Y8G6FJJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09Y8G6FJJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3264,7 +3271,7 @@
         discount: 38,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FJRCJ1SN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FJRCJ1SN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3275,7 +3282,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B016QCPNUW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B016QCPNUW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3286,7 +3293,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B005EUPRC2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B005EUPRC2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3297,7 +3304,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B01G54NODO?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B01G54NODO.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3308,7 +3315,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08LMK3L5C?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08LMK3L5C.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3319,7 +3326,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GLM7WKVH?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GLM7WKVH.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3330,7 +3337,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H1JVHGD3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H1JVHGD3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3341,7 +3348,7 @@
         discount: 52,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0742HVB62?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0742HVB62.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3352,7 +3359,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B01G6L32AQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B01G6L32AQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3363,7 +3370,7 @@
         discount: 69,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B00V4KTGZU?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B00V4KTGZU.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3374,7 +3381,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B01HLPWZPO?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B01HLPWZPO.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3385,7 +3392,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B083RD1J99?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B083RD1J99.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3396,7 +3403,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GVDZCKTN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GVDZCKTN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3407,7 +3414,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BGS1KQ68?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BGS1KQ68.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3418,7 +3425,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H1W2NG3L?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H1W2NG3L.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3429,7 +3436,7 @@
         discount: 42,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D8KDFVK8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D8KDFVK8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3440,7 +3447,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08NR16ZYQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08NR16ZYQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3451,7 +3458,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CFKL2GHQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CFKL2GHQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51W9PxEd72L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3462,7 +3469,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B088P8H2W6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B088P8H2W6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3473,7 +3480,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09X6QGFNK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09X6QGFNK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3484,7 +3491,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C5XNRVWM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C5XNRVWM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3495,7 +3502,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FRLZRQ7Z?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FRLZRQ7Z.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3506,7 +3513,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQWP6LX1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQWP6LX1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61Z3IlJeitL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3517,7 +3524,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08P6FXKP9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08P6FXKP9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3528,7 +3535,7 @@
         discount: 39,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FX3ZV6WD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FX3ZV6WD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3539,7 +3546,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F7M7QBQ7?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F7M7QBQ7.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3550,7 +3557,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09DT1YLJW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09DT1YLJW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3561,7 +3568,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FGX8N9KP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FGX8N9KP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3572,7 +3579,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C5GYX7Q1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C5GYX7Q1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3583,7 +3590,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CVRGCGWJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CVRGCGWJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61BJ2MpgTTL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3594,7 +3601,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B079FDQZXQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B079FDQZXQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71pEJsAZ6eL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3605,7 +3612,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CRQWQRMT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CRQWQRMT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61eVQhS1gLL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3616,7 +3623,7 @@
         discount: 42,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B00J8Y2EFS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B00J8Y2EFS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3627,7 +3634,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0171QQ7FM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0171QQ7FM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3638,7 +3645,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07PJW2X2F?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07PJW2X2F.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3649,7 +3656,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CT2T18PV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CT2T18PV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3660,7 +3667,7 @@
         discount: 36,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B077T9391Z?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B077T9391Z.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3671,7 +3678,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C3QXBTJP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C3QXBTJP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3682,7 +3689,7 @@
         discount: 29,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GL26M6Z2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GL26M6Z2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3693,7 +3700,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08TMK8GSC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08TMK8GSC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3704,7 +3711,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07NDM4CQZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07NDM4CQZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3715,7 +3722,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CJR8Y56J?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CJR8Y56J.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3726,7 +3733,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08CRN2P44?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08CRN2P44.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3737,7 +3744,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B078HT86WB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B078HT86WB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61Zlz%2BHO%2BWL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3748,7 +3755,7 @@
         discount: 5,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GHMR5RRM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GHMR5RRM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3759,7 +3766,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B092QNWYV6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B092QNWYV6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3770,7 +3777,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07PGLVQRK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07PGLVQRK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3781,7 +3788,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F3CMZJHK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F3CMZJHK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/513L2Q4HyQL._AC_SL1280_.jpg",
         status: ""
       },
       {
@@ -3792,7 +3799,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJLR71PB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJLR71PB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3803,7 +3810,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GYS4RP86?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GYS4RP86.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3814,7 +3821,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CZ9HWVTC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CZ9HWVTC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61DyubCjU0L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3825,7 +3832,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B087BWPQKM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B087BWPQKM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3836,7 +3843,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07PFGDMCS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07PFGDMCS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3847,7 +3854,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DJLRYYSS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DJLRYYSS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3858,7 +3865,7 @@
         discount: 45,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FL6ZD3WL?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FL6ZD3WL.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3869,7 +3876,7 @@
         discount: 6,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07NDLJ6Q9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07NDLJ6Q9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3880,7 +3887,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0HJCLWQJN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0HJCLWQJN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61kBRkhntRL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -3891,7 +3898,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BQQ764Z4?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BQQ764Z4.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3902,7 +3909,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F13FBX29?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F13FBX29.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3913,7 +3920,7 @@
         discount: 39,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08NSX6TCS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08NSX6TCS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61oAnlukTSL._AC_SL1280_.jpg",
         status: ""
       },
       {
@@ -3924,7 +3931,7 @@
         discount: 44,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D61V2RM9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D61V2RM9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3935,7 +3942,7 @@
         discount: 9,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FQSS2ZQP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FQSS2ZQP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3946,7 +3953,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CTBKHJST?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CTBKHJST.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3957,7 +3964,7 @@
         discount: 46,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08NSQMSMF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08NSQMSMF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3968,7 +3975,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D7VW5SMC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D7VW5SMC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3979,7 +3986,7 @@
         discount: 58,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08BHXM7GM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08BHXM7GM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -3990,7 +3997,7 @@
         discount: 26,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0989HTQ32?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0989HTQ32.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4001,7 +4008,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B01HGGWOTK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B01HGGWOTK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51yOkLvgzyL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4012,7 +4019,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B086PKMZ21?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B086PKMZ21.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4023,7 +4030,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B079WKMMBM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B079WKMMBM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4034,7 +4041,7 @@
         discount: 35,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F8MVGVJQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F8MVGVJQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4045,7 +4052,7 @@
         discount: 43,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F8N5M1MD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F8N5M1MD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4056,7 +4063,7 @@
         discount: 30,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GSFJ1XLJ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GSFJ1XLJ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4067,7 +4074,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09QFYNJMB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09QFYNJMB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61zTZFREW7L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4078,7 +4085,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C3BV19Q3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C3BV19Q3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4089,7 +4096,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CC489CXB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CC489CXB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4100,7 +4107,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D1KBNWHF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D1KBNWHF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4111,7 +4118,7 @@
         discount: 7,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DB737QJ3?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DB737QJ3.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4122,7 +4129,7 @@
         discount: 34,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09K761CHC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09K761CHC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71HWJT6AZ2L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4133,7 +4140,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F8TLG9Y8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F8TLG9Y8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61Gciykeb-L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4144,7 +4151,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BRP7SW25?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BRP7SW25.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4155,7 +4162,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07JMM71SF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07JMM71SF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4166,7 +4173,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BCFKG49M?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BCFKG49M.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4177,7 +4184,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07XPMR5CW?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07XPMR5CW.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4188,7 +4195,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVGRKJV6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVGRKJV6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4199,7 +4206,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08TGDJ6C6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08TGDJ6C6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61t2JgjULJL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4210,7 +4217,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CQ29L3RM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CQ29L3RM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4221,7 +4228,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CR6JBJDH?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CR6JBJDH.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61KytWUwxnL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4232,7 +4239,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0D53WG438?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D53WG438.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4243,7 +4250,7 @@
         discount: 23,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVFVVV5S?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVFVVV5S.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4254,7 +4261,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CD1BHXPZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CD1BHXPZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4265,7 +4272,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09DCK46PM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09DCK46PM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4276,7 +4283,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0HLDQ7X1J?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0HLDQ7X1J.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61RSFnx8O1L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4287,7 +4294,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07XPFHJ16?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07XPFHJ16.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4298,7 +4305,7 @@
         discount: 44,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08TH4KFVP?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08TH4KFVP.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/610ORgfz5vL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4309,7 +4316,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H83BTWNM?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H83BTWNM.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4320,7 +4327,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FXDVQMQG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FXDVQMQG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4331,7 +4338,7 @@
         discount: 37,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GL1T4G2T?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GL1T4G2T.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/51S11UuCuDL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4342,7 +4349,7 @@
         discount: 38,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07K1D5WGX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07K1D5WGX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4353,7 +4360,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C1YBZRJC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C1YBZRJC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4364,7 +4371,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08HN37XC1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08HN37XC1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4375,7 +4382,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B099214J49?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B099214J49.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4386,7 +4393,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DPFG8D8F?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DPFG8D8F.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61z81XJkUuL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4397,7 +4404,7 @@
         discount: 45,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CJLHL719?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CJLHL719.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4408,7 +4415,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DVBRYGSY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DVBRYGSY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4419,7 +4426,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B091FS79T8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B091FS79T8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4430,7 +4437,7 @@
         discount: 10,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07BK6696F?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07BK6696F.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4441,7 +4448,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07X41PWTY?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07X41PWTY.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4452,7 +4459,7 @@
         discount: 13,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GZVST1LB?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GZVST1LB.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4463,7 +4470,7 @@
         discount: 31,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B088P3KZZ9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B088P3KZZ9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61zYkcMDpmL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4474,7 +4481,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B092VCK3J8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B092VCK3J8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4485,7 +4492,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0B3XCH7DD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0B3XCH7DD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4496,7 +4503,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GFNM5G62?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GFNM5G62.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4507,7 +4514,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07JCPZ54Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07JCPZ54Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4518,7 +4525,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0918WYL3L?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0918WYL3L.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4529,7 +4536,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B07D78MM2Z?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B07D78MM2Z.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4540,7 +4547,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CMQ6SK7W?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CMQ6SK7W.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4551,7 +4558,7 @@
         discount: 12,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B01MSSJ32J?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B01MSSJ32J.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4562,7 +4569,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B08LDDWNGD?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B08LDDWNGD.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4573,7 +4580,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GZM8TP6R?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GZM8TP6R.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4584,7 +4591,7 @@
         discount: 14,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H2G9W1D1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H2G9W1D1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61k-wnfzQML._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4595,7 +4602,7 @@
         discount: 18,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GR4NR53Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GR4NR53Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4606,7 +4613,7 @@
         discount: 32,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G6JV85HG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G6JV85HG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4617,7 +4624,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GCC92XD8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GCC92XD8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4628,7 +4635,7 @@
         discount: 40,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FMY19G96?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FMY19G96.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4639,7 +4646,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F9WJLW45?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F9WJLW45.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4650,7 +4657,7 @@
         discount: 28,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F7X3VJ99?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F7X3VJ99.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4661,7 +4668,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0G6JMQK17?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0G6JMQK17.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4672,7 +4679,7 @@
         discount: 45,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DMN94Q8M?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DMN94Q8M.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71LU-8mMYSL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4683,7 +4690,7 @@
         discount: 17,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FRS96GV9?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FRS96GV9.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4694,7 +4701,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GCC98DMZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GCC98DMZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4705,7 +4712,7 @@
         discount: 41,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DT3NLNCC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DT3NLNCC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4716,7 +4723,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FXWKCHYG?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FXWKCHYG.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4727,7 +4734,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H4L58ZFR?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H4L58ZFR.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4738,7 +4745,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CPXQQLL2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CPXQQLL2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4749,7 +4756,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0HG8WCRFC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0HG8WCRFC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4760,7 +4767,7 @@
         discount: 54,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FSD1N3JK?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FSD1N3JK.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4771,7 +4778,7 @@
         discount: 34,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FSKPQZZF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FSKPQZZF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4782,7 +4789,7 @@
         discount: 22,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GR4RPP31?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GR4RPP31.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4793,7 +4800,7 @@
         discount: 37,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C6DSXXJV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C6DSXXJV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81ux1P89QHL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4804,7 +4811,7 @@
         discount: 11,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H6HL2CL2?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H6HL2CL2.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4815,7 +4822,7 @@
         discount: 61,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B089Y9PFH1?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B089Y9PFH1.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4826,7 +4833,7 @@
         discount: 15,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CMPZMGVT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CMPZMGVT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4837,7 +4844,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0H5PY7G2Y?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0H5PY7G2Y.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4848,7 +4855,7 @@
         discount: 29,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09FFCLT2Z?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09FFCLT2Z.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61j1B-3sqYL._AC_SL1000_.jpg",
         status: ""
       },
       {
@@ -4859,7 +4866,7 @@
         discount: 47,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FBLPNJ7X?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FBLPNJ7X.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4870,7 +4877,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DQ3W482P?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DQ3W482P.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4881,7 +4888,7 @@
         discount: 37,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GJX3BVYV?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GJX3BVYV.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4892,7 +4899,7 @@
         discount: 56,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B09NLFHKNT?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09NLFHKNT.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4903,7 +4910,7 @@
         discount: 25,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DHV65JX6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DHV65JX6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71GT21EnQ9L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4914,7 +4921,7 @@
         discount: 8,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DK4XVTZ6?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DK4XVTZ6.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4925,7 +4932,7 @@
         discount: 36,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CS654VGQ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CS654VGQ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4936,7 +4943,7 @@
         discount: 35,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0FHPMVJRN?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FHPMVJRN.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4947,7 +4954,7 @@
         discount: 16,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0F42MMPVX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0F42MMPVX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/71z0IVffo7L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -4958,7 +4965,7 @@
         discount: 27,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B089Y17DNC?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B089Y17DNC.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4969,7 +4976,7 @@
         discount: 24,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0BQH92RQS?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0BQH92RQS.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4980,7 +4987,7 @@
         discount: 65,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0C85YY829?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0C85YY829.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -4991,7 +4998,7 @@
         discount: 21,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DM8L87PZ?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DM8L87PZ.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/81COemAP9JL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -5002,7 +5009,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B096Y1H9VR?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B096Y1H9VR.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -5013,7 +5020,7 @@
         discount: 20,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0GMFGGJXX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0GMFGGJXX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -5024,7 +5031,7 @@
         discount: 19,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0CPFVVBWX?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0CPFVVBWX.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61uyTpT3F0L._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -5035,7 +5042,7 @@
         discount: 49,
         note: "Amazon BFセール確認品",
         url: "https://www.amazon.co.jp/dp/B0DNMHZ5QF?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0DNMHZ5QF.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -5046,7 +5053,7 @@
         discount: 41,
         note: "トラックボール入門に。手首の負担を減らしたい人へ",
         url: "https://www.amazon.co.jp/dp/B0D9Y1J4NH?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0D9Y1J4NH.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/619NsX0xdiL._AC_SL1500_.jpg",
         status: ""
       },
       {
@@ -5057,7 +5064,7 @@
         discount: 15,
         note: "作業用マウスの定番。長時間デスク作業向け",
         url: "https://www.amazon.co.jp/dp/B0FR8LPP2K?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B0FR8LPP2K.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "",
         status: ""
       },
       {
@@ -5068,7 +5075,7 @@
         discount: 15,
         note: "PS5動作確認済みのGen4 SSD。容量増設向け",
         url: "https://www.amazon.co.jp/dp/B09F5W62N8?tag=gvlog46-22",
-        image: "https://m.media-amazon.com/images/P/B09F5W62N8.01._SCLZZZZZZZ_SX500_.jpg",
+        image: "https://m.media-amazon.com/images/I/61MTYp0OVxL._AC_SL1500_.jpg",
         status: ""
       }
     ];
@@ -5121,34 +5128,25 @@
 
     function safeProductImage(p) {
       const raw = String(p && p.image || "").trim();
-      if (raw) {
-        try {
-          const u = new URL(raw);
-          if (u.protocol !== "https:") return "";
-          const host = u.hostname.toLowerCase();
-          const ok =
-            host === "m.media-amazon.com" ||
-            host.endsWith(".media-amazon.com") ||
-            host === "images-fe.ssl-images-amazon.com" ||
-            host === "images-na.ssl-images-amazon.com" ||
-            host === "images-eu.ssl-images-amazon.com" ||
-            host === "images-amazon.com";
-          if (!ok) return "";
-          if (!/^\/images\//i.test(u.pathname)) return "";
-          return u.href;
-        } catch {
-          return "";
-        }
+      if (!raw) return "";
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== "https:") return "";
+        const host = u.hostname.toLowerCase();
+        const ok =
+          host === "m.media-amazon.com" ||
+          host.endsWith(".media-amazon.com") ||
+          host === "images-fe.ssl-images-amazon.com" ||
+          host === "images-na.ssl-images-amazon.com" ||
+          host === "images-eu.ssl-images-amazon.com" ||
+          host === "images-amazon.com";
+        if (!ok) return "";
+        // Prefer /images/I/ (Creators / product CDN). Skip unreliable /images/P/ ASIN stubs.
+        if (!/^\/images\/I\//i.test(u.pathname)) return "";
+        return u.href;
+      } catch {
+        return "";
       }
-      const asin = String(p && (p.asin || "") || "").toUpperCase();
-      let id = asin;
-      if (!/^[A-Z0-9]{10}$/.test(id)) {
-        const href = productUrl(p);
-        const m = href.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
-        id = m ? m[1].toUpperCase() : "";
-      }
-      if (!/^[A-Z0-9]{10}$/.test(id)) return "";
-      return "https://m.media-amazon.com/images/P/" + id + ".01._SCLZZZZZZZ_SX500_.jpg";
     }
 
     function productUrl(p) {
@@ -5313,7 +5311,7 @@
         return;
       }
       el.innerHTML = list
-        .map((p) => {
+        .map((p, idx) => {
           const ended = p.status === "終了";
           const href = productUrl(p);
           const cta = href
@@ -5321,9 +5319,10 @@
             : `<span class="btn-amazon" aria-disabled="true">リンク未設定</span>`;
           const img = safeProductImage(p);
           const mediaClass = img ? "card-media" : "card-media is-fallback";
+          const loading = idx < 6 ? "eager" : "lazy";
           const imgTag = img
-            ? `<div class="card-media-frame"><img src="${escapeHtml(img)}" alt="" width="500" height="500" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`
-            : `<div class="card-media-frame" aria-hidden="true"></div>`;
+            ? `<div class="card-media-shot"><img src="${escapeHtml(img)}" alt="" width="500" height="500" loading="${loading}" decoding="async" referrerpolicy="no-referrer" /></div>`
+            : `<div class="card-media-shot" aria-hidden="true"></div>`;
           const media = `
               <div class="${mediaClass}">
                 ${imgTag}
@@ -5372,6 +5371,7 @@
         }
       });
     }
+
 
     document.getElementById("sort").addEventListener("change", (e) => {
       sortMode = e.target.value;

@@ -185,18 +185,17 @@ function safeImageUrl(url) {
     if (![...AMAZON_IMAGE_HOSTS].some((h) => host === h || host.endsWith(`.${h}`))) {
       return "";
     }
-    if (!/^\/images\//i.test(u.pathname)) return "";
+    // Prefer Creators/product /images/I/ paths; reject unreliable /images/P/ ASIN stubs.
+    if (!/^\/images\/I\//i.test(u.pathname)) return "";
     return u.href;
   } catch {
     return "";
   }
 }
 
-/** ASIN → stable medium product image (fallback when Creators image missing). */
+/** ASIN P/ CDN stubs are often 1×1 GIFs — do not invent image URLs without Creators. */
 function asinImageUrl(asin) {
-  const id = String(asin || "").toUpperCase();
-  if (!isValidAsin(id)) return "";
-  return `https://m.media-amazon.com/images/P/${id}.01._SCLZZZZZZZ_SX500_.jpg`;
+  return "";
 }
 
 function extractImageUrl(item) {
