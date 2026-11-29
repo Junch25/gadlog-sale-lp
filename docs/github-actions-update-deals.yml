@@ -67,4 +67,4 @@ jobs:
             git commit -m "chore: refresh sale deals via Creators API"
             git push
           fi
-          # Netlify production updates via GitHub continuous deploy on push to main.
+          # Vercel production updates via GitHub continuous deploy on push to main.
