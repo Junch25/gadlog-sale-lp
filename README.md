@@ -2,7 +2,8 @@
 
 常設のガジェットセールまとめページ（Amazon アソシエイト）。
 
-- **Live:** https://gadlog-sale-lp.netlify.app
+- **Live (Vercel):** https://gadlog-sale-lp.vercel.app （初回 Import 後に確定。手順: [docs/vercel-setup.md](docs/vercel-setup.md)）
+- **Legacy Netlify:** https://gadlog-sale-lp.netlify.app （無料枠超過・本番 CD 停止想定 — 新規公開は使わない）
 - **Design rules:** see project design doc (checked_at, no absolute performance claims, affiliate `tag=gvlog46-22`)
 
 ## Local site
@@ -12,13 +13,14 @@
 python3 -m http.server 8765 --bind 127.0.0.1 --directory public
 ```
 
-Publish directory for Netlify is `public/` (root `index.html` is kept in sync).  
-**Deploy:** Netlify ↔ GitHub continuous deploy publishes `main` pushes automatically (no Netlify token needed in Actions).
+Publish directory is **`public/`**（root `index.html` は同期コピー）。  
+**Deploy:** Vercel ↔ GitHub continuous deploy が `main` への push を自動公開（Actions に `VERCEL_TOKEN` は不要）。  
+セットアップ手順（日本語）: **[docs/vercel-setup.md](docs/vercel-setup.md)**
 
-If the apex URL stays on an old build while Deploy Previews are current, follow **[docs/netlify-production-cd.md](docs/netlify-production-cd.md)** (unlock / Trigger deploy / auto-publish). Quick check:
+確認例:
 
 ```bash
-curl -sL https://gadlog-sale-lp.netlify.app/ | rg 'gadlog-deploy-marker|card-media-shot|電源タップ'
+curl -sL https://gadlog-sale-lp.vercel.app/ | rg 'gadlog-deploy-marker|card-media-shot|電源タップ'
 ```
 
 ## Creators API auto-update
@@ -31,7 +33,7 @@ Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` whic
 4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — existing cards are never truncated by `--max-total`)
 5. Updates `checked_at` on the page
 6. Writes `public/index.html` and root `index.html`
-7. Commits and **pushes to `main`** → Netlify rebuilds via GitHub integration
+7. Commits and **pushes to `main`** → Vercel rebuilds via GitHub integration
 
 ### Prerequisite (Amazon)
 
@@ -43,7 +45,7 @@ Docs: https://affiliate.amazon.co.jp/creatorsapi/docs/en-us/introduction
 
 - Client search/filters escape product fields before `innerHTML`; affiliate `href`s are allowlisted to `https://(www.)amazon.co.jp/…`.
 - External links use `rel="noopener noreferrer"` (Amazon CTAs also `sponsored`).
-- Netlify headers (`netlify.toml`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that still allows this page’s inline CSS/JS (`script-src` is `'unsafe-inline'` only — no `'self'` — so Netlify’s edge-injected badge HUD script cannot load).
+- Vercel headers (`vercel.json`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a CSP that allows this page’s inline CSS/JS (`script-src 'self' 'unsafe-inline'`). `img-src` allows `https:` so Amazon product CDNs (`m.media-amazon.com` など) load. (Netlify-era CSP omitted `'self'` only to block the edge-injected badge HUD — not needed on Vercel.)
 - Creators API credentials stay in GitHub Actions secrets / local `.env` (gitignored). Affiliate tag remains `gvlog46-22`.
 
 ### Required GitHub Actions secrets
@@ -58,7 +60,7 @@ Repo → Settings → Secrets and variables → Actions:
 | `CREATORS_CREDENTIAL_VERSION` | Credential version string (FE examples: `3.3` LWA or `2.3` Cognito — use the value shown when you create credentials) |
 | `CREATORS_PARTNER_TAG` | Associate partner tag for JP (this store: `gvlog46-22`) |
 
-No `NETLIFY_*` secrets are required. Optional local-only env: `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
+No `VERCEL_*` / `NETLIFY_*` secrets are required. Optional local-only env: `CREATORS_MARKETPLACE` (default `www.amazon.co.jp`).
 
 ### Cron (JST)
 
@@ -102,4 +104,4 @@ Flags: `--max-new=80` (default), `--max-total=500` (default soft cap; never drop
 
 - Static HTML/CSS/JS (no framework)
 - Node.js updater via `amazon-creator-api-sdk`
-- Netlify production hosting (GitHub continuous deploy)
+- Vercel production hosting (GitHub continuous deploy; Output Directory `public`)

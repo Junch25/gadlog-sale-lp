@@ -1,7 +1,10 @@
-# Netlify production CD（本番が古いとき）
+# Netlify production CD（レガシー / 応急）
+
+> **本番ホストは Vercel に移行済み（または移行中）。** 新規セットアップは [vercel-setup.md](./vercel-setup.md)。  
+> このページは古い Netlify apex が残っているときの応急手順です。可能なら Netlify のビルドを Pause / Stop してください。
 
 サイト: [gadlog-sale-lp](https://app.netlify.com/projects/gadlog-sale-lp)  
-本番: https://gadlog-sale-lp.netlify.app  
+旧本番: https://gadlog-sale-lp.netlify.app  
 想定: GitHub `main` ↔ Netlify 連続デプロイ（`NETLIFY_AUTH_TOKEN` 不要）
 
 `netlify.toml` の publish は **`public/`**（正しい）。Deploy Preview が新しくて apex だけ古い場合は、リポジトリ設定ではなく **本番デプロイのロック / 自動公開オフ** が原因であることが多い。
