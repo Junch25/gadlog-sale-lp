@@ -111,6 +111,24 @@ export function ProductCatalog({ products, checkedAt }: Props) {
             {countLabel}
           </p>
 
+          <div className="sort-toolbar">
+            <div className="sort-row">
+              <label htmlFor="sort">並び替え</label>
+              <select
+                id="sort"
+                className="sort-select"
+                aria-label="並び替え"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortMode)}
+              >
+                <option value="default">おすすめ順（現在の並び）</option>
+                <option value="price-asc">価格が安い順</option>
+                <option value="price-desc">価格が高い順</option>
+                <option value="discount-desc">値引率が高い順</option>
+              </select>
+            </div>
+          </div>
+
           <details className="more-filters">
             <summary className="more-filters-summary">絞り込み</summary>
             <div className="more-filters-body">
@@ -151,22 +169,6 @@ export function ProductCatalog({ products, checkedAt }: Props) {
                     <option value="30">30%以上</option>
                     <option value="40">40%以上</option>
                     <option value="50">50%以上</option>
-                  </select>
-                </div>
-                <div className="sort-row">
-                  <label htmlFor="sort">並び替え</label>
-                  <select
-                    id="sort"
-                    className="sort-select"
-                    aria-label="並び替え"
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as SortMode)}
-                  >
-                    <option value="default">おすすめ順</option>
-                    <option value="price-asc">価格が安い順</option>
-                    <option value="price-desc">価格が高い順</option>
-                    <option value="discount-desc">値引率が高い順</option>
-                    <option value="discount-asc">値引率が低い順</option>
                   </select>
                 </div>
               </div>

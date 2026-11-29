@@ -321,6 +321,26 @@
       width: 100%;
     }
 
+    .sort-toolbar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .sort-toolbar .sort-row {
+      gap: 0.55rem;
+      margin-left: auto;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .sort-toolbar .sort-select {
+      min-width: min(100%, 15.5rem);
+    }
+
     .result-count strong {
       color: var(--fg);
       font-weight: 600;
@@ -798,6 +818,7 @@
       .extra-filters,
       .brand-row,
       .result-count,
+      .sort-toolbar,
       .more-filters {
         flex: 1 1 100%;
       }
@@ -913,6 +934,21 @@
       }
 
       .result-count { font-size: 0.72rem; }
+
+      .sort-toolbar {
+        justify-content: stretch;
+      }
+
+      .sort-toolbar .sort-row {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+      }
+
+      .sort-toolbar .sort-select {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
 
       section { padding: 0.85rem 0 1.2rem; }
       #current-sale { padding-top: 0.7rem; }
