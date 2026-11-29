@@ -15,8 +15,9 @@
  *
  * Flags:
  *   --dry-run     Force mock data / no API calls; write sample under docs/
- *   --max-new=N   Max new products to add this run (default 6)
- *   --max-total=N Cap total products after merge (default 24)
+ *   --max-new=N   Max new products to add this run (default 80)
+ *   --max-total=N Soft cap after merge (default 500). Never drops below the
+ *                 existing catalog size — existing ASINs are always kept.
  */
 
 import fs from "node:fs";
@@ -45,30 +46,54 @@ function argNum(name, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
-const MAX_NEW = argNum("--max-new", 6);
-const MAX_TOTAL = argNum("--max-total", 24);
+const MAX_NEW = argNum("--max-new", 80);
+const MAX_TOTAL = argNum("--max-total", 500);
 
-/** Search queries aimed at gadget / PC categories on amazon.co.jp */
+/**
+ * Search queries aimed at gadget / PC sale coverage on amazon.co.jp.
+ * Prefs: list all sale items in PC parts + PC peripherals (not a curated subset).
+ * Creators SearchItems is keyword-scoped (not a full Amazon-wide sale dump).
+ */
 const SEARCHES = [
-  { keywords: "ワイヤレスイヤホン セール", searchIndex: "Electronics", category: "オーディオ" },
+  // Storage
+  { keywords: "SSD M.2 NVMe セール", searchIndex: "Computers", category: "ストレージ" },
+  { keywords: "ポータブルSSD セール", searchIndex: "Computers", category: "ストレージ" },
+  { keywords: "外付けHDD セール", searchIndex: "Computers", category: "ストレージ" },
+  { keywords: "microSD メモリーカード セール", searchIndex: "Computers", category: "ストレージ" },
+  // PC parts
+  { keywords: "グラフィックボード セール", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "CPU プロセッサー セール", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "マザーボード セール", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "DDR5 メモリ セール", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "PC電源 ユニット 80PLUS", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "CPUクーラー 水冷", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "PCケース ATX", searchIndex: "Computers", category: "PCパーツ" },
+  // PC peripherals
+  { keywords: "ゲーミングモニター 144Hz", searchIndex: "Computers", category: "PC周辺" },
+  { keywords: "ゲーミングキーボード マウス", searchIndex: "Computers", category: "PC周辺" },
   { keywords: "トラックボール マウス", searchIndex: "Computers", category: "PC周辺" },
-  { keywords: "SSD M.2 NVMe", searchIndex: "Computers", category: "ストレージ" },
+  { keywords: "Webカメラ マイク USB", searchIndex: "Computers", category: "PC周辺" },
+  { keywords: "USBハブ Type-C", searchIndex: "Computers", category: "PC周辺" },
+  { keywords: "キャプチャーボード", searchIndex: "Computers", category: "PC周辺" },
+  // Other gadget categories kept on the LP
+  { keywords: "ワイヤレスイヤホン セール", searchIndex: "Electronics", category: "オーディオ" },
+  { keywords: "Echo Dot", searchIndex: "Electronics", category: "オーディオ" },
   { keywords: "モバイルバッテリー Anker", searchIndex: "Electronics", category: "電源" },
+  { keywords: "USB-C GaN 充電器", searchIndex: "Electronics", category: "電源" },
   { keywords: "Fire TV Stick", searchIndex: "Electronics", category: "映像・読書" },
   { keywords: "Kindle Paperwhite", searchIndex: "Electronics", category: "映像・読書" },
-  { keywords: "ゲーミングモニター 144Hz", searchIndex: "Computers", category: "PC周辺" },
   { keywords: "iPhone SIMフリー", searchIndex: "Electronics", category: "スマートフォン" },
-  { keywords: "Echo Dot", searchIndex: "Electronics", category: "オーディオ" },
-  { keywords: "USB-C GaN 充電器", searchIndex: "Electronics", category: "電源" },
 ];
 
 const NOTE_BY_CATEGORY = {
   オーディオ: "通勤・作業中のながら聴き向け",
   ストレージ: "PCやゲーム機の拡張予定がある人向け",
+  PCパーツ: "自作・換装を検討している人向け",
   PC周辺: "デスク周りの不便を減らしたい人へ",
   "映像・読書": "家での配信視聴・読書向け",
   電源: "旅行・外出の備えに",
   スマートフォン: "機種変更を検討している人向け。条件は要確認",
+  ウェアラブル: "日常使いの健康・通知チェック向け",
 };
 
 const SKIP_TITLE_RE =
@@ -148,19 +173,25 @@ function extractOfferPrices(item) {
     item?.offersV2?.Listings ||
     [];
   const listing = listings[0] || {};
+  const priceObj = listing.price || listing.Price || {};
+  // Creators API: savingBasis is nested under listings.price (not a separate resource).
+  // Requesting offersV2.listings.savingBasis as a resource returns 400 FieldValidationFailed.
   const price =
+    moneyToYen(priceObj) ||
+    moneyToYen(priceObj.money) ||
     moneyToYen(listing.price) ||
-    moneyToYen(listing.Price) ||
-    moneyToYen(listing.price?.money);
+    moneyToYen(listing.Price);
   const savingBasis =
+    moneyToYen(priceObj.savingBasis) ||
+    moneyToYen(priceObj.savingBasis?.money) ||
     moneyToYen(listing.savingBasis) ||
     moneyToYen(listing.SavingBasis) ||
-    moneyToYen(listing.savingBasis?.money) ||
-    moneyToYen(listing.price?.savings?.savingBasis);
+    moneyToYen(listing.savingBasis?.money);
   const savingsAmount =
+    moneyToYen(priceObj.savings) ||
+    moneyToYen(priceObj.savings?.money) ||
     moneyToYen(listing.savings) ||
-    moneyToYen(listing.Savings) ||
-    moneyToYen(listing.price?.savings);
+    moneyToYen(listing.Savings);
   let before = savingBasis;
   let now = price;
   if (now != null && before == null && savingsAmount != null) {
@@ -363,10 +394,11 @@ async function searchLive(api) {
     req.keywords = q.keywords;
     req.searchIndex = q.searchIndex;
     req.itemCount = 10;
+    // Do NOT request offersV2.listings.savingBasis — invalid enum (400).
+    // savingBasis arrives nested under offersV2.listings.price when present.
     req.resources = [
       "itemInfo.title",
       "offersV2.listings.price",
-      "offersV2.listings.savingBasis",
       "offersV2.listings.dealDetails",
       "images.primary.medium",
     ];
@@ -402,10 +434,11 @@ async function refreshExisting(api, products) {
     const req = new GetItemsRequestContent();
     req.partnerTag = PARTNER_TAG;
     req.itemIds = chunk;
+    // Same resource allowlist as SearchItems — no offersV2.listings.savingBasis.
     req.resources = [
       "itemInfo.title",
       "offersV2.listings.price",
-      "offersV2.listings.savingBasis",
+      "offersV2.listings.dealDetails",
     ];
     try {
       const res = await api.getItems(MARKETPLACE, req);
@@ -470,7 +503,20 @@ function mergeProducts(existing, candidates) {
     merged.push(a);
     seen.add(a.asin);
   }
-  return { merged: merged.slice(0, MAX_TOTAL), added };
+  // Never truncate the existing catalog. Cap only limits growth beyond max(MAX_TOTAL, existing).
+  const floor = existing.length;
+  const cap = Math.max(MAX_TOTAL, floor);
+  if (merged.length > cap) {
+    const keptExisting = merged.slice(0, floor);
+    const room = Math.max(0, cap - keptExisting.length);
+    const extras = merged.slice(floor, floor + room);
+    const keptAsins = new Set(extras.map((p) => p.asin));
+    return {
+      merged: [...keptExisting, ...extras],
+      added: added.filter((p) => keptAsins.has(p.asin)),
+    };
+  }
+  return { merged, added };
 }
 
 async function main() {
@@ -523,7 +569,7 @@ async function main() {
     total_after: merged.length,
     wrote_html: !DRY_RUN,
     note:
-      "Products are MERGED (deduped by ASIN). Existing cards are kept; new ASINs appended. Design/copy rules: no absolute performance claims; prices always show checked_at. Dry-run does not modify HTML.",
+      "Products are MERGED (deduped by ASIN). Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Dry-run does not modify HTML. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN.",
   };
 
   const docsDir = path.join(ROOT, "docs");

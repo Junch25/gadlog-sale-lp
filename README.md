@@ -20,9 +20,9 @@ Publish directory for Netlify is `public/` (root `index.html` is kept in sync).
 Twice daily during sale ops, GitHub Actions runs `scripts/update-deals.mjs` which:
 
 1. Calls Amazon **Creators API** (`SearchItems` + `GetItems`) on marketplace `www.amazon.co.jp`
-2. Filters gadget/PC-ish categories (audio, storage, PC peripherals, displays/power, phones, e-readers, etc.)
-3. Builds affiliate URLs with **`tag=gvlog46-22`**
-4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — does not wipe)
+2. Searches scoped gadget/PC categories (storage, PC parts, PC peripherals, plus audio/power/phones/e-readers kept on the LP). This is **not** a dump of every Amazon.jp sale ASIN — Creators `SearchItems` is keyword-scoped.
+3. Builds affiliate URLs with **`tag=gvlog46-22`** (`/dp/{ASIN}` only — never `/s?` search URLs)
+4. **Merges** new ASINs into the existing `PRODUCTS` list (dedupe — existing cards are never truncated by `--max-total`)
 5. Updates `checked_at` on the page
 6. Writes `public/index.html` and root `index.html`
 7. Commits and **pushes to `main`** → Netlify rebuilds via GitHub integration
@@ -82,14 +82,15 @@ export CREATORS_PARTNER_TAG=gvlog46-22
 node scripts/update-deals.mjs
 ```
 
-Flags: `--max-new=6` (default), `--max-total=24` (default).
+Flags: `--max-new=80` (default), `--max-total=500` (default soft cap; never drops below the current catalog size).
 
 ### Design constraints enforced by the script
 
 - Always rewrite `checked_at` to the run’s JST time
 - Notes stay “who / when” oriented (no absolute performance claims)
-- Affiliate links always include `tag=gvlog46-22`
+- Affiliate links always include `tag=gvlog46-22` on `/dp/{ASIN}` paths only
 - Existing products are kept; only **new** ASINs are appended (up to `--max-new`)
+- Do not request `offersV2.listings.savingBasis` as a Creators resource (invalid enum → 400); saving basis arrives nested under `offersV2.listings.price`
 
 ## Stack
 
