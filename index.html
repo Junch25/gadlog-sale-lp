@@ -262,9 +262,26 @@
     }
 
     .result-count {
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: var(--muted);
       width: 100%;
+      letter-spacing: 0.01em;
+    }
+
+    .result-count strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip-count {
+      margin-left: 0.3em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.active .chip-count {
+      color: inherit;
+      opacity: 0.85;
     }
 
     .chip,
@@ -4351,7 +4368,30 @@
       }
     ];
 
-    const CATEGORIES = ["すべて", ...Array.from(new Set(PRODUCTS.map((p) => p.category)))];
+    // Preferred chip order; unknown categories from PRODUCTS append after.
+    const CATEGORY_ORDER = [
+      "ストレージ",
+      "PCパーツ",
+      "PC周辺",
+      "オーディオ",
+      "電源",
+      "映像・読書",
+      "ウェアラブル",
+      "スマートフォン",
+      "タブレット",
+      "ノートPC",
+      "プリンタ",
+    ];
+    const categorySet = new Set(PRODUCTS.map((p) => p.category));
+    const CATEGORIES = [
+      "すべて",
+      ...CATEGORY_ORDER.filter((c) => categorySet.has(c)),
+      ...Array.from(categorySet).filter((c) => !CATEGORY_ORDER.includes(c)),
+    ];
+    const CATEGORY_COUNTS = PRODUCTS.reduce((acc, p) => {
+      acc[p.category] = (acc[p.category] || 0) + 1;
+      return acc;
+    }, /** @type {Record<string, number>} */ ({}));
 
     let activeCategory = "すべて";
     let activeBrand = "";
@@ -4482,7 +4522,11 @@
       const el = document.getElementById("filters");
       el.innerHTML = CATEGORIES.map((cat) => {
         const active = cat === activeCategory ? " active" : "";
-        return `<button type="button" class="chip${active}" data-cat="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}">${escapeHtml(cat)}</button>`;
+        const n = cat === "すべて" ? PRODUCTS.length : CATEGORY_COUNTS[cat] || 0;
+        const label =
+          escapeHtml(cat) +
+          `<span class="chip-count" aria-hidden="true">${n}</span>`;
+        return `<button type="button" class="chip${active}" data-cat="${escapeHtml(cat)}" aria-pressed="${cat === activeCategory}" aria-label="${escapeHtml(cat)} ${n}件">${label}</button>`;
       }).join("");
       el.querySelectorAll(".chip").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4518,7 +4562,13 @@
     function renderCards() {
       const list = getFilteredSorted();
       const countEl = document.getElementById("result-count");
-      countEl.textContent = `${list.length} / ${PRODUCTS.length} 件表示`;
+      const shown = list.length.toLocaleString("ja-JP");
+      const total = PRODUCTS.length.toLocaleString("ja-JP");
+      if (list.length === PRODUCTS.length) {
+        countEl.innerHTML = `全<strong>${total}</strong>件`;
+      } else {
+        countEl.innerHTML = `<strong>${shown}</strong>件表示（全${total}件）`;
+      }
       const el = document.getElementById("cards");
       if (!list.length) {
         el.innerHTML = '<p class="empty">該当する商品がありません。検索語やフィルターを変えてみてください。</p>';

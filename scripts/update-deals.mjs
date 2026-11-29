@@ -60,6 +60,7 @@ const SEARCHES = [
   { keywords: "ポータブルSSD セール", searchIndex: "Computers", category: "ストレージ" },
   { keywords: "外付けHDD セール", searchIndex: "Computers", category: "ストレージ" },
   { keywords: "microSD メモリーカード セール", searchIndex: "Computers", category: "ストレージ" },
+  { keywords: "NAS ネットワークストレージ", searchIndex: "Computers", category: "ストレージ" },
   // PC parts
   { keywords: "グラフィックボード セール", searchIndex: "Computers", category: "PCパーツ" },
   { keywords: "CPU プロセッサー セール", searchIndex: "Computers", category: "PCパーツ" },
@@ -68,6 +69,9 @@ const SEARCHES = [
   { keywords: "PC電源 ユニット 80PLUS", searchIndex: "Computers", category: "PCパーツ" },
   { keywords: "CPUクーラー 水冷", searchIndex: "Computers", category: "PCパーツ" },
   { keywords: "PCケース ATX", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "拡張カード PCIe Wi-Fi", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "サウンドカード PCIe", searchIndex: "Computers", category: "PCパーツ" },
+  { keywords: "USB拡張カード PCIe", searchIndex: "Computers", category: "PCパーツ" },
   // PC peripherals
   { keywords: "ゲーミングモニター 144Hz", searchIndex: "Computers", category: "PC周辺" },
   { keywords: "ゲーミングキーボード マウス", searchIndex: "Computers", category: "PC周辺" },
@@ -75,14 +79,30 @@ const SEARCHES = [
   { keywords: "Webカメラ マイク USB", searchIndex: "Computers", category: "PC周辺" },
   { keywords: "USBハブ Type-C", searchIndex: "Computers", category: "PC周辺" },
   { keywords: "キャプチャーボード", searchIndex: "Computers", category: "PC周辺" },
-  // Other gadget categories kept on the LP
+  { keywords: "PCスピーカー USB", searchIndex: "Computers", category: "PC周辺" },
+  { keywords: "光学ドライブ 外付け", searchIndex: "Computers", category: "PC周辺" },
+  // Audio (incl. headsets)
   { keywords: "ワイヤレスイヤホン セール", searchIndex: "Electronics", category: "オーディオ" },
   { keywords: "Echo Dot", searchIndex: "Electronics", category: "オーディオ" },
+  { keywords: "ゲーミングヘッドセット", searchIndex: "Electronics", category: "オーディオ" },
+  { keywords: "ワイヤレスヘッドセット USB", searchIndex: "Electronics", category: "オーディオ" },
+  { keywords: "PCスピーカー 2.1ch", searchIndex: "Electronics", category: "オーディオ" },
+  // Power / media / phone
   { keywords: "モバイルバッテリー Anker", searchIndex: "Electronics", category: "電源" },
   { keywords: "USB-C GaN 充電器", searchIndex: "Electronics", category: "電源" },
   { keywords: "Fire TV Stick", searchIndex: "Electronics", category: "映像・読書" },
   { keywords: "Kindle Paperwhite", searchIndex: "Electronics", category: "映像・読書" },
   { keywords: "iPhone SIMフリー", searchIndex: "Electronics", category: "スマートフォン" },
+  // Wearables
+  { keywords: "スマートウォッチ セール", searchIndex: "Electronics", category: "ウェアラブル" },
+  { keywords: "フィットネストラッカー バンド", searchIndex: "Electronics", category: "ウェアラブル" },
+  // Tablet / laptop / printer
+  { keywords: "Android タブレット セール", searchIndex: "Electronics", category: "タブレット" },
+  { keywords: "iPad タブレット", searchIndex: "Electronics", category: "タブレット" },
+  { keywords: "ノートPC セール", searchIndex: "Computers", category: "ノートPC" },
+  { keywords: "ノートパソコン Core i5", searchIndex: "Electronics", category: "ノートPC" },
+  { keywords: "インクジェットプリンタ セール", searchIndex: "Computers", category: "プリンタ" },
+  { keywords: "レーザープリンタ モノクロ", searchIndex: "Computers", category: "プリンタ" },
 ];
 
 const NOTE_BY_CATEGORY = {
@@ -94,6 +114,9 @@ const NOTE_BY_CATEGORY = {
   電源: "旅行・外出の備えに",
   スマートフォン: "機種変更を検討している人向け。条件は要確認",
   ウェアラブル: "日常使いの健康・通知チェック向け",
+  タブレット: "持ち運び閲覧・軽い作業向け",
+  ノートPC: "外出先や据え置きの作業用PC検討向け",
+  プリンタ: "書類・写真の印刷が必要な人向け",
 };
 
 const SKIP_TITLE_RE =
