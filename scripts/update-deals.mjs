@@ -168,6 +168,64 @@ function safeAmazonUrl(url) {
   }
 }
 
+const AMAZON_IMAGE_HOSTS = new Set([
+  "m.media-amazon.com",
+  "images-fe.ssl-images-amazon.com",
+  "images-na.ssl-images-amazon.com",
+  "images-eu.ssl-images-amazon.com",
+  "images-amazon.com",
+]);
+
+/** Only https Amazon product-image CDNs (never arbitrary hosts). */
+function safeImageUrl(url) {
+  try {
+    const u = new URL(String(url || ""));
+    if (u.protocol !== "https:") return "";
+    const host = u.hostname.toLowerCase();
+    if (![...AMAZON_IMAGE_HOSTS].some((h) => host === h || host.endsWith(`.${h}`))) {
+      return "";
+    }
+    if (!/^\/images\//i.test(u.pathname)) return "";
+    return u.href;
+  } catch {
+    return "";
+  }
+}
+
+/** ASIN → stable medium product image (fallback when Creators image missing). */
+function asinImageUrl(asin) {
+  const id = String(asin || "").toUpperCase();
+  if (!isValidAsin(id)) return "";
+  return `https://m.media-amazon.com/images/P/${id}.01._SCLZZZZZZZ_SX500_.jpg`;
+}
+
+function extractImageUrl(item) {
+  const primary =
+    item?.images?.primary ||
+    item?.Images?.Primary ||
+    item?.images?.Primary ||
+    {};
+  const candidates = [
+    primary.large?.url,
+    primary.large?.URL,
+    primary.Large?.URL,
+    primary.Large?.url,
+    primary.medium?.url,
+    primary.medium?.URL,
+    primary.Medium?.URL,
+    primary.Medium?.url,
+    primary.small?.url,
+    primary.small?.URL,
+    primary.Small?.URL,
+    primary.Small?.url,
+  ];
+  for (const c of candidates) {
+    const ok = safeImageUrl(c);
+    if (ok) return ok;
+  }
+  return "";
+}
+
 function roundDiscount(before, now) {
   if (!before || before <= now) return 0;
   return Math.round((1 - now / before) * 100);
@@ -263,6 +321,7 @@ function mapItem(item, categoryHint) {
   const discount = roundDiscount(before, price_now);
   if (discount < 10) return null; // weak / not clearly on sale
   const category = categoryHint || "PC周辺";
+  const image = extractImageUrl(item) || asinImageUrl(asin);
   return {
     category,
     name: shortName(title),
@@ -271,6 +330,7 @@ function mapItem(item, categoryHint) {
     discount,
     note: noteFor(category, title),
     url: affiliateUrl(asin),
+    image,
     asin,
     status: "",
   };
@@ -305,6 +365,8 @@ function parseProductsFromHtml(html) {
       );
       continue;
     }
+    const id = (asin || extractAsinFromUrl(url)).toUpperCase();
+    const image = safeImageUrl(p.image) || asinImageUrl(id);
     kept.push({
       category: String(p.category || ""),
       name: String(p.name || ""),
@@ -312,9 +374,10 @@ function parseProductsFromHtml(html) {
       price_now: Number(p.price_now) || 0,
       discount: Number(p.discount) || 0,
       note: String(p.note || ""),
-      url: affiliateUrl((asin || extractAsinFromUrl(url)).toUpperCase()),
+      url: affiliateUrl(id),
+      image,
       status: String(p.status || ""),
-      asin: (asin || extractAsinFromUrl(url)).toUpperCase(),
+      asin: id,
     });
   }
   return kept;
@@ -338,6 +401,7 @@ function serializeProducts(products) {
     if (!safeAmazonUrl(url)) {
       throw new Error(`Refusing to serialize product without safe Amazon URL: ${p.name}`);
     }
+    const image = safeImageUrl(p.image) || asinImageUrl(asin);
     const lines = [
       "      {",
       `        category: ${jsonForScript(String(p.category || ""))},`,
@@ -347,6 +411,7 @@ function serializeProducts(products) {
       `        discount: ${Number(p.discount) || 0},`,
       `        note: ${jsonForScript(String(p.note || ""))},`,
       `        url: ${jsonForScript(url)},`,
+      `        image: ${jsonForScript(image)},`,
       `        status: ${jsonForScript(String(p.status || ""))}`,
       "      }",
     ];
@@ -370,6 +435,13 @@ function mockItems() {
     {
       asin: "B0DRYRUN01",
       itemInfo: { title: { displayValue: "【DRY-RUN】Mock Wireless Earbuds ANC" } },
+      images: {
+        primary: {
+          medium: {
+            url: "https://m.media-amazon.com/images/P/B0DRYRUN01.01._SCLZZZZZZZ_SX500_.jpg",
+          },
+        },
+      },
       offersV2: {
         listings: [
           {
@@ -383,6 +455,13 @@ function mockItems() {
     {
       asin: "B0DRYRUN02",
       itemInfo: { title: { displayValue: "【DRY-RUN】Mock USB-C GaN Charger 65W" } },
+      images: {
+        primary: {
+          medium: {
+            url: "https://m.media-amazon.com/images/P/B0DRYRUN02.01._SCLZZZZZZZ_SX500_.jpg",
+          },
+        },
+      },
       offersV2: {
         listings: [
           {
@@ -423,6 +502,7 @@ async function searchLive(api) {
       "itemInfo.title",
       "offersV2.listings.price",
       "offersV2.listings.dealDetails",
+      "images.primary.large",
       "images.primary.medium",
     ];
     try {
@@ -462,6 +542,8 @@ async function refreshExisting(api, products) {
       "itemInfo.title",
       "offersV2.listings.price",
       "offersV2.listings.dealDetails",
+      "images.primary.large",
+      "images.primary.medium",
     ];
     try {
       const res = await api.getItems(MARKETPLACE, req);
@@ -480,12 +562,17 @@ async function refreshExisting(api, products) {
           price_before && price_before > price_now
             ? price_before
             : updated[idx].price_before;
+        const image =
+          extractImageUrl(item) ||
+          safeImageUrl(updated[idx].image) ||
+          asinImageUrl(asin);
         updated[idx] = {
           ...updated[idx],
           price_now,
           price_before: before,
           discount: roundDiscount(before, price_now),
           url: affiliateUrl(asin),
+          image,
         };
       }
     } catch (err) {
@@ -588,11 +675,13 @@ async function main() {
       discount: p.discount,
       category: p.category,
       url: p.url,
+      image: p.image || "",
     })),
     total_after: merged.length,
+    with_image: merged.filter((p) => Boolean(p.image)).length,
     wrote_html: !DRY_RUN,
     note:
-      "Products are MERGED (deduped by ASIN). Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Dry-run does not modify HTML. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN.",
+      "Products are MERGED (deduped by ASIN). Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Image URLs come from Creators images.primary.large/medium (fallback: ASIN media CDN). Dry-run does not modify HTML. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN.",
   };
 
   const docsDir = path.join(ROOT, "docs");
