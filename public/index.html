@@ -476,38 +476,68 @@
 
     .card-media {
       position: relative;
-      aspect-ratio: 5 / 4;
-      max-height: 210px;
-      background:
-        linear-gradient(180deg, #f4f5f7 0%, #ebecef 100%);
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: #f1f2f4;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Shared padded frame so every Amazon photo aligns the same way */
+    .card-media-frame {
+      position: absolute;
+      inset: 11%;
       display: grid;
       place-items: center;
-      overflow: hidden;
     }
 
     .card-media img {
-      width: 72%;
-      height: 72%;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      object-position: center;
       display: block;
-      transition: transform 0.35s var(--ease);
+      transition: transform 0.35s var(--ease), opacity 0.2s ease;
     }
 
-    .card:hover .card-media img {
+    .card:hover .card-media:not(.is-fallback) img {
       transform: scale(1.03);
     }
 
     .card-media-fallback {
-      width: 100%;
-      height: 100%;
-      display: grid;
+      position: absolute;
+      inset: 0;
+      display: none;
       place-items: center;
+      gap: 0.35rem;
       font-family: var(--font-display);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: rgba(17, 19, 24, 0.28);
+      background:
+        linear-gradient(180deg, #f4f5f7 0%, #eceef1 100%);
+      pointer-events: none;
+    }
+
+    .card-media-fallback::before {
+      content: "";
+      width: 2.1rem;
+      height: 2.1rem;
+      border: 1.5px solid rgba(17, 19, 24, 0.16);
+      border-radius: 0.35rem;
+      background:
+        linear-gradient(135deg, transparent 46%, rgba(255, 110, 30, 0.55) 46%, rgba(255, 110, 30, 0.55) 54%, transparent 54%);
+    }
+
+    .card-media.is-fallback .card-media-fallback {
+      display: grid;
+    }
+
+    .card-media.is-fallback img {
+      opacity: 0;
+      visibility: hidden;
     }
 
     .card-body {
@@ -864,7 +894,10 @@
 
       .card-media {
         aspect-ratio: 4 / 3;
-        max-height: 150px;
+      }
+
+      .card-media-frame {
+        inset: 12%;
       }
 
       .card-body {
@@ -5287,9 +5320,15 @@
             ? `<a class="btn-amazon" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer sponsored" referrerpolicy="no-referrer-when-downgrade">Amazonで見る</a>`
             : `<span class="btn-amazon" aria-disabled="true">リンク未設定</span>`;
           const img = safeProductImage(p);
-          const media = img
-            ? `<div class="card-media"><img src="${escapeHtml(img)}" alt="" width="500" height="500" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`
-            : `<div class="card-media" aria-hidden="true"><span class="card-media-fallback">GADGET</span></div>`;
+          const mediaClass = img ? "card-media" : "card-media is-fallback";
+          const imgTag = img
+            ? `<div class="card-media-frame"><img src="${escapeHtml(img)}" alt="" width="500" height="500" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`
+            : `<div class="card-media-frame" aria-hidden="true"></div>`;
+          const media = `
+              <div class="${mediaClass}">
+                ${imgTag}
+                <span class="card-media-fallback" aria-hidden="true">GADGET</span>
+              </div>`;
           return `
             <article class="card">
               ${media}
@@ -5310,6 +5349,28 @@
           `;
         })
         .join("");
+      bindCardMediaFallbacks(el);
+    }
+
+    function bindCardMediaFallbacks(root) {
+      root.querySelectorAll(".card-media img").forEach((img) => {
+        const media = img.closest(".card-media");
+        if (!media) return;
+        const fail = () => media.classList.add("is-fallback");
+        img.addEventListener("error", fail, { once: true });
+        img.addEventListener(
+          "load",
+          () => {
+            // Amazon ASIN CDN often returns 1×1 GIF placeholders for missing art
+            if (img.naturalWidth < 8 || img.naturalHeight < 8) fail();
+          },
+          { once: true }
+        );
+        if (img.complete) {
+          if (img.naturalWidth === 0) fail();
+          else if (img.naturalWidth < 8 || img.naturalHeight < 8) fail();
+        }
+      });
     }
 
     document.getElementById("sort").addEventListener("change", (e) => {
