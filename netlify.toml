@@ -1,6 +1,6 @@
-# LEGACY — production hosting moved to Vercel (see vercel.json + docs/vercel-setup.md).
+# LEGACY — production hosting is Vercel + Next.js App Router (see vercel.json + docs/vercel-setup.md).
 # Kept for rollback / paused Netlify project only. Prefer pausing builds on Netlify.
-# Static site: publish the mirrored catalog under public/ (root index.html is kept in sync).
+# Do not use Netlify for new deploys. Catalog lives in data/products.json; Next serves the LP.
 # If the old Netlify apex falls behind GitHub main, see docs/netlify-production-cd.md.
 [build]
   publish = "public"

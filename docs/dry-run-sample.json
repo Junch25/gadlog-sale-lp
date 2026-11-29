@@ -1,6 +1,6 @@
 {
   "mode": "dry-run",
-  "checked_at": "2026年11月29日 12:14",
+  "checked_at": "2026年11月29日 17:34",
   "partner_tag": "gvlog46-22",
   "marketplace": "www.amazon.co.jp",
   "existing_count": 363,
@@ -14,7 +14,7 @@
       "discount": 44,
       "category": "オーディオ",
       "url": "https://www.amazon.co.jp/dp/B0DRYRUN01?tag=gvlog46-22",
-      "image": "https://m.media-amazon.com/images/P/B0DRYRUN01.01._SCLZZZZZZZ_SX500_.jpg"
+      "image": ""
     },
     {
       "asin": "B0DRYRUN02",
@@ -24,11 +24,12 @@
       "discount": 33,
       "category": "電源",
       "url": "https://www.amazon.co.jp/dp/B0DRYRUN02?tag=gvlog46-22",
-      "image": "https://m.media-amazon.com/images/P/B0DRYRUN02.01._SCLZZZZZZZ_SX500_.jpg"
+      "image": ""
     }
   ],
   "total_after": 365,
-  "with_image": 365,
-  "wrote_html": false,
-  "note": "Products are MERGED (deduped by ASIN). Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Image URLs come from Creators images.primary.large/medium (fallback: ASIN media CDN). Dry-run does not modify HTML. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN."
+  "with_image": 107,
+  "wrote_data": false,
+  "data_path": "data/products.json",
+  "note": "Products are MERGED (deduped by ASIN) into data/products.json. Existing cards are always kept (MAX_TOTAL never truncates below existing size); new ASINs appended up to --max-new. Design/copy rules: no absolute performance claims; prices always show checked_at. Image URLs come from Creators images.primary.large/medium. Dry-run does not modify data/products.json. Coverage is Creators keyword searches in scoped categories — not every Amazon.jp sale ASIN. Vercel rebuilds via GitHub continuous deploy when this file is pushed to main."
 }
